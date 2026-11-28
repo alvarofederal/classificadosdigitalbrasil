@@ -44,6 +44,7 @@ import {
 } from "@/application/use-cases/anuncios/gerenciar-fotos"
 import { AvisarMensagemNovaUseCase, EnviarMensagemUseCase, MarcarMensagensLidasUseCase } from "@/application/use-cases/anuncios/mensagens"
 import { RegistrarResultadoUseCase } from "@/application/use-cases/anuncios/resultado"
+import { CriarAnuncioDoAdministradorUseCase } from "@/application/use-cases/anuncios/anuncio-do-administrador"
 import { ApagarVencidosUseCase, AvisarAntesDeApagarUseCase } from "@/application/use-cases/anuncios/guarda"
 import { AvisarVencimentosUseCase } from "@/application/use-cases/anuncios/vencimento"
 import { RegistrarVisitaUseCase, ResumirVisitasUseCase } from "@/application/use-cases/anuncios/visitas"
@@ -150,6 +151,7 @@ function montar() {
   // Endereços que os e-mails citam (features 010 e 012).
   const enderecos: EnderecosDoSite = {
     mensagensDoAnuncio: (anuncioId) => `${enderecoDoSite}/minha-conta/anuncios/${anuncioId}#titulo-mensagens`,
+    mensagensNoPainel: (anuncioId) => `${enderecoDoSite}/painel/anuncios/${anuncioId}#titulo-mensagens`,
     anuncioEmMinhaConta: (anuncioId) => `${enderecoDoSite}/minha-conta/anuncios/${anuncioId}`,
     paginaDoAnuncio: (codigo) => `${enderecoDoSite}/anuncio/${codigo}`,
     contato: () => `${enderecoDoSite}/como-funciona#contato`,
@@ -169,6 +171,7 @@ function montar() {
   const confirmarPagamento = new ConfirmarPagamentoUseCase(anuncios, pagamentos, relogio, new PremiarConviteUseCase(convites, banco, relogio))
   const presente = new DarPresenteDeBoasVindasUseCase(usuarios, banco, configuracao, relogio)
   const usarDiasDoBanco = new UsarDiasDoBancoUseCase(anuncios, banco, depsDePagamento, confirmarPagamento)
+  const publicarCortesia = new PublicarCortesiaUseCase(anuncios, depsDePagamento, confirmarPagamento)
   const processarPagamentoDoGateway = new ProcessarPagamentoDoGatewayUseCase(pagamentos, gateway, confirmarPagamento)
   const guarda = new PrismaGuardaDosVencidosRepository(prisma)
   const cadastrosSemConfirmacao = new PrismaCadastroSemConfirmacaoRepository(prisma)
@@ -240,7 +243,9 @@ function montar() {
     confirmarPagamento,
     processarPagamentoDoGateway,
     verificarPagamento: new VerificarPagamentoUseCase(anuncios, pagamentos, processarPagamentoDoGateway),
-    publicarCortesia: new PublicarCortesiaUseCase(anuncios, depsDePagamento, confirmarPagamento),
+    publicarCortesia,
+    // Feature 025 (RF-260): o anúncio do administrador, de graça e sem prazo.
+    criarAnuncioDoAdministrador: new CriarAnuncioDoAdministradorUseCase(anuncios, categorias, localidades, codigos, planos, publicarCortesia),
     montarCobrancaPix: new MontarCobrancaPixUseCase(configuracao),
 
     abrirChamado: new AbrirChamadoUseCase(chamados, codigos, relogio),

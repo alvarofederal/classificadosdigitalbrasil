@@ -30,7 +30,7 @@ export function podeMexer(ator: Ator, anuncio: Pick<AnuncioRegistro, "usuarioId"
   return ator.perfil === "ADMIN" || anuncio.usuarioId === ator.usuarioId
 }
 
-async function validarComCatalogos(
+export async function validarComCatalogos(
   conteudo: ConteudoDoAnuncio,
   categorias: CategoriaRepository,
   localidades: Localidades,

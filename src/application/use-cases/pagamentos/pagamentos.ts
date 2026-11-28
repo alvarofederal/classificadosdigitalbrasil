@@ -1,6 +1,7 @@
 // APLICAÇÃO — cobrança do espaço por plano, Pix automático e confirmação (RF-14, RF-15, RF-80 a RF-84; RN-12, RN-21, RN-22, RN-53, RN-54, RN-80, RN-81, RN-87 a RN-89).
 
 import { fimQueContaNaRenovacao, novaExpiracao } from "@/domain/anuncio/anuncio"
+import { DIAS_SEM_PRAZO, FIM_SEM_PRAZO } from "@/domain/anuncio/sem-prazo"
 import { ALFABETO_DO_PAGAMENTO, TAMANHO_DO_CODIGO_DE_PAGAMENTO, VALIDADE_DO_PIX_MS } from "@/domain/pagamento/pagamento"
 import { gerarPixCopiaECola } from "@/domain/pagamento/pix"
 import { type CodigoDoPlano, ehCodigoDePlano, ehPeriodo, type Periodo, prioridadeDoPlano, valorDoPeriodo } from "@/domain/plano/plano"
@@ -167,8 +168,11 @@ export class ConfirmarPagamentoUseCase {
     if (anuncio.situacao === "APAGADO") return falha("ANUNCIO_APAGADO", "O anúncio foi apagado e não pode voltar ao caderno.")
 
     const agora = this.relogio.agora()
+    // Feature 025 (RN-260): a cobrança de 0 dias é a sem prazo, e só a cortesia pode tê-la.
+    const semPrazo = pagamento.dias === DIAS_SEM_PRAZO
+    if (semPrazo && pagamento.gateway !== "CORTESIA") return falha("SEM_PRAZO_SO_NA_CORTESIA", "Só a cortesia do administrador publica sem prazo.")
     // RN-143: o desativado também aproveita o fim atual, e o pagamento o põe no ar.
-    const expiraEm = novaExpiracao(fimQueContaNaRenovacao(anuncio.situacao, anuncio.expiraEm), agora, pagamento.dias)
+    const expiraEm = semPrazo ? FIM_SEM_PRAZO : novaExpiracao(fimQueContaNaRenovacao(anuncio.situacao, anuncio.expiraEm), agora, pagamento.dias)
     const confirmou = await this.pagamentos.confirmarEPublicar(
       { ...pagamento, situacao: "CONFIRMADO", confirmadoEm: agora, confirmadoPorId: entrada.adminId },
       {
@@ -256,19 +260,28 @@ export class PublicarCortesiaUseCase {
     private readonly confirmar: ConfirmarPagamentoUseCase,
   ) {}
 
-  async executar(entrada: { adminId: string; anuncioId: string; planoCodigo: string; dias: number }): Promise<Result<{ expiraEm: Date }>> {
+  async executar(entrada: {
+    adminId: string
+    anuncioId: string
+    planoCodigo: string
+    dias: number
+    /** Feature 025 (RF-264): só para o anúncio da conta do próprio administrador (RN-261). */
+    semPrazo?: boolean
+  }): Promise<Result<{ expiraEm: Date }>> {
     const anuncio = await this.anuncios.buscarPorId(entrada.anuncioId)
     if (!anuncio) return falha("NAO_ENCONTRADO", "Anúncio não encontrado.")
     if (anuncio.situacao === "REMOVIDO") return falha("ANUNCIO_REMOVIDO", "Restaure o anúncio antes de publicar.")
     if (anuncio.situacao === "APAGADO") return falha("ANUNCIO_APAGADO", "O anúncio foi apagado e não pode voltar ao caderno.")
     const plano = ehCodigoDePlano(entrada.planoCodigo) ? await this.deps.planos.buscar(entrada.planoCodigo) : null
     if (!plano) return falhaDeValidacao({ planoCodigo: "Escolha o plano." })
-    if (!Number.isInteger(entrada.dias) || entrada.dias < 1 || entrada.dias > 365) return falhaDeValidacao({ dias: "Entre 1 e 365 dias." })
+    if (entrada.semPrazo) {
+      if (anuncio.usuarioId !== entrada.adminId) return falha("SEM_PRAZO_SO_DO_ADMIN", "Sem prazo vale só para anúncio da sua conta.")
+    } else if (!Number.isInteger(entrada.dias) || entrada.dias < 1 || entrada.dias > 365) return falhaDeValidacao({ dias: "Entre 1 e 365 dias." })
 
     return publicarSemCobranca(this.deps, this.confirmar, {
       anuncio,
       planoCodigo: plano.codigo,
-      dias: entrada.dias,
+      dias: entrada.semPrazo ? DIAS_SEM_PRAZO : entrada.dias,
       origem: "CORTESIA",
       adminId: entrada.adminId,
       seOPixJaFoiPago: "O anunciante já pagou o Pix deste anúncio. Aguarde a confirmação antes de dar a cortesia.",

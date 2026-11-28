@@ -212,6 +212,8 @@ export interface FiltroDeAnuncios {
   cidadeCodigo: number | null
   categoriaId: string | null
   situacao: SituacaoExibida | null
+  /** Feature 025 (RF-263): "Só os meus", os anúncios da conta do administrador. */
+  usuarioId?: string | null
 }
 
 export interface AnuncioAdminDTO {

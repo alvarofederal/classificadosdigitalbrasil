@@ -2,6 +2,7 @@
 // Entradas de anúncio no sitemap e dados estruturados (JSON-LD do schema.org) da página do anúncio.
 
 import type { AnuncioPublicoDTO } from "@/application/queries/consultas"
+import { ehSemPrazo } from "@/domain/anuncio/sem-prazo"
 import type { Cidade } from "@/domain/localidade/uf"
 import { urlImagem } from "@/lib/imagens"
 import { caminhoDaCidade, caminhoDaSecao, caminhoDoAnuncio } from "@/lib/site"
@@ -69,7 +70,8 @@ export function dadosEstruturadosDoAnuncio({
       price: precoParaSchema(anuncio.precoCentavos),
       priceCurrency: "BRL",
       availability: "https://schema.org/InStock",
-      ...(anuncio.expiraEm ? { priceValidUntil: diaEmBrasilia(anuncio.expiraEm) } : {}),
+      // Feature 025 (RN-266): o anúncio sem prazo não leva data de validade do preço.
+      ...(anuncio.expiraEm && !ehSemPrazo(anuncio.expiraEm) ? { priceValidUntil: diaEmBrasilia(anuncio.expiraEm) } : {}),
       availableAtOrFrom: {
         "@type": "Place",
         address: { "@type": "PostalAddress", addressLocality: cidade.nome, addressRegion: cidade.uf, addressCountry: "BR" },

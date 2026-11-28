@@ -1,4 +1,5 @@
 // APRESENTAÇÃO — o anúncio pelo admin: editar, fotos, publicar como cortesia, confirmar Pix, visitas, mensagens (feature 007: RF-84, RF-93; feature 013: RF-133).
+// Feature 025 (RF-261, RF-262, RF-264): o anúncio da conta do administrador, sem prazo.
 // O anúncio apagado pela rodada dos vencidos tem tela própria, só com o que ficou (feature 018: RF-184).
 
 import type { Metadata } from "next"
@@ -11,8 +12,10 @@ import { MAXIMO_FOTOS, situacaoExibida } from "@/domain/anuncio/anuncio"
 import { RESULTADOS_DO_ANUNCIO } from "@/domain/anuncio/resultado"
 import { ORIGENS_DO_PAGAMENTO, SITUACOES_DO_PAGAMENTO } from "@/domain/pagamento/pagamento"
 import { container } from "@/infrastructure/container"
-import { formatarCelular, formatarDataHora, formatarDia, formatarReais, plural, reaisParaCampo } from "@/lib/formatadores"
+import { ehSemPrazo } from "@/domain/anuncio/sem-prazo"
+import { formatarCelular, formatarDataHora, formatarDia, formatarReais, plural, prazoDoAnuncio, reaisParaCampo } from "@/lib/formatadores"
 import { NOMES_DOS_PLANOS } from "@/lib/planos"
+import { exigirPerfil } from "@/lib/sessao"
 import { AlbumFotos } from "../../../minha-conta/_componentes/album-fotos"
 import { EditorAnuncio } from "../../../minha-conta/_componentes/editor-anuncio"
 import { SeloSituacao } from "../../../minha-conta/_componentes/selo-situacao"
@@ -33,13 +36,23 @@ import { FormularioCortesia } from "./formulario-cortesia"
 
 export const metadata: Metadata = { title: "Anúncio", robots: { index: false } }
 
-export default async function AnuncioNoPainel({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export default async function AnuncioNoPainel({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ novo?: string; naoPublicado?: string }>
+}) {
+  const [{ id }, busca, admin] = await Promise.all([params, searchParams, exigirPerfil("ADMIN")])
   const c = container()
   const anuncio = await c.painel.anuncio(id)
   if (!anuncio) notFound()
   const agora = c.relogio.agora()
   const situacao = situacaoExibida(anuncio.situacao, anuncio.expiraEm, agora)
+  // Feature 025 (RF-264, RN-261): o anúncio da conta do administrador pode ficar sem prazo.
+  const doAdmin = anuncio.anunciante.id === admin.id
+  const semPrazo = ehSemPrazo(anuncio.expiraEm)
+  const comDiasCorrendo = !semPrazo && anuncio.expiraEm !== null && anuncio.expiraEm.getTime() > agora.getTime()
   const cidade = c.localidades.cidade(anuncio.cidadeCodigo)
   if (anuncio.situacao === "APAGADO") return <AnuncioApagado anuncio={anuncio} lugar={cidade ? `${cidade.nome}/${cidade.uf}` : anuncio.uf} />
   const [categorias, planos, visitas] = await Promise.all([
@@ -56,13 +69,24 @@ export default async function AnuncioNoPainel({ params }: { params: Promise<{ id
           ← Anúncios
         </Link>
         <Faixa como="h1">{anuncio.titulo}</Faixa>
+        {/* Feature 025 (RF-261): o aviso depois de salvar o anúncio do administrador. */}
+        {busca.novo === "1" && situacao === "NO_AR" && (
+          <p className="border-2 border-sucesso px-3 py-2 text-sm font-semibold" role="status">
+            Anúncio no caderno, sem prazo e sem cobrança. Suba as fotos no álbum abaixo.
+          </p>
+        )}
+        {busca.naoPublicado === "1" && situacao !== "NO_AR" && (
+          <p className="border-2 border-perigo px-3 py-2 text-sm font-semibold" role="alert">
+            O anúncio foi salvo, mas não entrou no caderno. Use Publicar como cortesia, com Sem prazo marcado.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <SeloSituacao situacao={situacao} />
           <span className="font-mono">{anuncio.codigo}</span>
           <span>
             {anuncio.categoriaNome} · {cidade ? `${cidade.nome}/${cidade.uf}` : anuncio.uf} · plano {NOMES_DOS_PLANOS[anuncio.planoCodigo]}
           </span>
-          {situacao === "NO_AR" && <span>no ar até {formatarDia(anuncio.expiraEm)}</span>}
+          {situacao === "NO_AR" && <span>no ar {prazoDoAnuncio(anuncio.expiraEm)}</span>}
           {visitas && (
             <a href="#titulo-visitas" className="link">
               {plural(anuncio.visualizacoes, "visita", "visitas")}
@@ -83,8 +107,18 @@ export default async function AnuncioNoPainel({ params }: { params: Promise<{ id
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="border-2 border-tinta p-4">
           <h2 className="mb-2 font-titulo text-lg font-bold uppercase">Publicar como cortesia</h2>
-          <p className="mb-3 text-sm">Coloca o anúncio no ar sem cobrança, no plano e pelos dias escolhidos (parceiros, anúncio-exemplo). Fica registrado como cortesia.</p>
-          <FormularioCortesia anuncioId={anuncio.id} planos={planos.map((p) => ({ codigo: p.codigo, nome: p.nome }))} planoAtual={anuncio.planoCodigo} />
+          <p className="mb-3 text-sm">
+            {doAdmin
+              ? "Anúncio da sua conta: com Sem prazo marcado, fica no caderno até você desativar ou remover. Para dar dias, desmarque e escolha os dias."
+              : "Coloca o anúncio no ar sem cobrança, no plano e pelos dias escolhidos (parceiros, anúncio-exemplo). Fica registrado como cortesia."}
+          </p>
+          <FormularioCortesia
+            anuncioId={anuncio.id}
+            planos={planos.map((p) => ({ codigo: p.codigo, nome: p.nome }))}
+            planoAtual={anuncio.planoCodigo}
+            podeSemPrazo={doAdmin}
+            comecaSemPrazo={!comDiasCorrendo}
+          />
         </section>
         <section className="flex flex-col gap-3 border border-fio p-4">
           <h2 className="font-titulo text-lg font-bold uppercase">Situação</h2>
@@ -100,12 +134,19 @@ export default async function AnuncioNoPainel({ params }: { params: Promise<{ id
             <BotaoAcao
               acao={desativarAnuncioAdminAction.bind(null, anuncio.id)}
               rotulo="Desativar anúncio"
-              confirmacao={`Desativar este anúncio? Ele sai do caderno até ser ativado de novo. O prazo continua correndo até ${formatarDia(anuncio.expiraEm)}.`}
+              confirmacao={
+                semPrazo
+                  ? "Desativar este anúncio? Ele sai do caderno até ser ativado de novo, ainda sem prazo."
+                  : `Desativar este anúncio? Ele sai do caderno até ser ativado de novo. O prazo continua correndo até ${formatarDia(anuncio.expiraEm)}.`
+              }
               vazado
             />
           )}
           {situacao === "DESATIVADO" && (
-            <BotaoAcao acao={ativarAnuncioAdminAction.bind(null, anuncio.id)} rotulo={`Ativar anúncio (prazo até ${formatarDia(anuncio.expiraEm)})`} />
+            <BotaoAcao
+              acao={ativarAnuncioAdminAction.bind(null, anuncio.id)}
+              rotulo={semPrazo ? "Ativar anúncio (sem prazo)" : `Ativar anúncio (prazo até ${formatarDia(anuncio.expiraEm)})`}
+            />
           )}
           {anuncio.situacao === "REMOVIDO" ? (
             <BotaoAcao acao={restaurarAnuncioAction.bind(null, anuncio.id)} rotulo="Restaurar anúncio" vazado />
@@ -149,7 +190,9 @@ export default async function AnuncioNoPainel({ params }: { params: Promise<{ id
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="border-b-2 border-tinta pb-1 font-titulo text-lg font-bold uppercase">Mensagens ({anuncio.mensagens.length})</h2>
+        <h2 id="titulo-mensagens" className="scroll-mt-4 border-b-2 border-tinta pb-1 font-titulo text-lg font-bold uppercase">
+          Mensagens ({anuncio.mensagens.length})
+        </h2>
         {anuncio.mensagens.length === 0 ? (
           <p className="text-sm text-tinta-suave">Nenhuma mensagem.</p>
         ) : (

@@ -1,6 +1,7 @@
 // INFRAESTRUTURA — tradução entre linhas do Prisma e registros da aplicação.
 
 import type { AnuncioRegistro } from "@/application/ports/caderno"
+import { ehSemPrazo } from "@/domain/anuncio/sem-prazo"
 import { type CodigoDoPlano, ehCodigoDePlano } from "@/domain/plano/plano"
 import { centavosDeDecimal, centavosParaDecimal } from "@/domain/shared/dinheiro"
 import type { Anuncio, Prisma } from "@/generated/prisma"
@@ -57,6 +58,8 @@ export function dadosDoAnuncio(anuncio: Omit<AnuncioRegistro, "id">) {
     prioridade: anuncio.prioridade,
     publicadoEm: anuncio.publicadoEm,
     expiraEm: anuncio.expiraEm,
+    // Feature 025 (RN-263): a marca sai da data, a cada gravação; serve só para a ordem do caderno e da vitrine.
+    semPrazo: ehSemPrazo(anuncio.expiraEm),
   }
 }
 
@@ -65,5 +68,11 @@ export function noAr(agora: Date) {
   return { situacao: "PUBLICADO" as const, expiraEm: { gt: agora } }
 }
 
-/** RN-50: maior plano primeiro; no mesmo plano, quem pagou por último (expira por último). */
-export const ORDEM_DO_CADERNO = [{ prioridade: "desc" as const }, { expiraEm: "desc" as const }, { id: "asc" as const }]
+/**
+ * RN-50: maior plano primeiro; no mesmo plano, quem pagou por último (expira por último).
+ * Feature 025 (RN-263): no mesmo plano, os pagos antes dos sem prazo do administrador.
+ */
+export const ORDEM_DO_CADERNO = [{ prioridade: "desc" as const }, { semPrazo: "asc" as const }, { expiraEm: "desc" as const }, { id: "asc" as const }]
+
+/** Vitrine da capa (RF-47): quem pagou nunca perde a vaga para um anúncio sem prazo (RN-263). */
+export const ORDEM_DA_VITRINE = [{ semPrazo: "asc" as const }, { expiraEm: "desc" as const }, { id: "asc" as const }]

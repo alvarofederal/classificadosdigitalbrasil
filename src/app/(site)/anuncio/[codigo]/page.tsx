@@ -13,7 +13,7 @@ import { AvisoDeVisita } from "@/components/visitas/aviso-de-visita"
 import { planoTemDestaque } from "@/domain/plano/plano"
 import { container } from "@/infrastructure/container"
 import { dadosEstruturadosDoAnuncio, jsonLdSeguro } from "@/lib/dados-estruturados"
-import { formatarDia, formatarReais } from "@/lib/formatadores"
+import { formatarReais, prazoDoAnuncio } from "@/lib/formatadores"
 import { precoInicial } from "@/lib/planos"
 import { caminhoDaSecao, urlDoSite } from "@/lib/site"
 import { buscarAnuncio } from "./buscar"
@@ -81,7 +81,7 @@ export default async function PaginaDoAnuncio({ params }: Props) {
           rodape={<AcoesAnuncio anuncio={{ id: anuncio.id, codigo: anuncio.codigo, titulo: anuncio.titulo, fotos: anuncio.fotos }} mostrarCodigo={false} />}
         />
         <p className="font-titulo text-xs uppercase tracking-wider text-tinta-suave">
-          Código {anuncio.codigo} · no ar até {formatarDia(anuncio.expiraEm)} ·{" "}
+          Código {anuncio.codigo} · no ar {prazoDoAnuncio(anuncio.expiraEm)} ·{" "}
           <Link href={`/como-funciona?assunto=DENUNCIA&anuncio=${anuncio.codigo}#contato`} className="underline hover:no-underline">
             Denunciar este anúncio
           </Link>

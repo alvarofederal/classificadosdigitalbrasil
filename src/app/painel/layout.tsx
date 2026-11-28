@@ -9,6 +9,8 @@ export const dynamic = "force-dynamic"
 const ITENS = [
   { href: "/painel", rotulo: "Resumo" },
   { href: "/painel/anuncios", rotulo: "Anúncios" },
+  // Feature 025 (RF-260): o anúncio do administrador, de graça e sem prazo.
+  { href: "/painel/anuncios/novo", rotulo: "Novo anúncio" },
   { href: "/painel/usuarios", rotulo: "Usuários" },
   { href: "/painel/chamados", rotulo: "Chamados" },
   { href: "/painel/planos", rotulo: "Planos" },

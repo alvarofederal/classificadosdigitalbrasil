@@ -1,8 +1,9 @@
 "use server"
 
-// APRESENTAÇÃO — ações do administrador (RF-30 a RF-35, RF-51, RF-63, RF-84, RF-93, RF-103).
+// APRESENTAÇÃO — ações do administrador (RF-30 a RF-35, RF-51, RF-63, RF-84, RF-93, RF-103; feature 025: RF-260, RF-264).
 
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 import type { NovaFoto } from "@/application/ports/caderno"
 import { ALINHAMENTOS, ESTILOS_DE_TITULO, MOLDURAS } from "@/domain/anuncio/anuncio"
@@ -145,15 +146,43 @@ export async function atualizarChamadoAction(id: string, resolvido: boolean, for
 // ── Anúncio pelo admin (feature 007: RF-84, RF-93) ──
 
 const schemaCortesia = z.object({ planoCodigo: texto, dias: inteiro("Informe os dias.") })
+// Feature 025 (RF-264): com "Sem prazo" marcado, os dias não contam.
+const schemaCortesiaSemPrazo = z.object({ planoCodigo: texto, semPrazo: checkbox })
 
 export async function publicarCortesiaAction(anuncioId: string, formData: FormData): Promise<EstadoFormulario> {
   const admin = await autorizar("ADMIN")
   if (!admin) return NAO_AUTORIZADO
-  const lido = lerFormulario(schemaCortesia, formData)
+  const semPrazo = formData.get("semPrazo") === "on"
+  const lido = semPrazo ? lerFormulario(schemaCortesiaSemPrazo, formData) : lerFormulario(schemaCortesia, formData)
   if (!lido.ok) return lido.estado
-  const resultado = await container().publicarCortesia.executar({ adminId: admin.id, anuncioId, ...lido.dados })
+  const dias = "dias" in lido.dados ? lido.dados.dias : 0
+  const resultado = await container().publicarCortesia.executar({ adminId: admin.id, anuncioId, planoCodigo: lido.dados.planoCodigo, dias, semPrazo })
   if (resultado.ok) revalidatePath("/", "layout")
-  return deResultado(resultado, "Anúncio publicado como cortesia.")
+  return deResultado(resultado, semPrazo ? "Anúncio no caderno, sem prazo." : "Anúncio publicado como cortesia.")
+}
+
+// ── Anúncio do administrador (feature 025: RF-260, RF-261) ──
+
+export async function criarAnuncioDoAdminAction(formData: FormData): Promise<EstadoFormulario> {
+  const admin = await autorizar("ADMIN")
+  if (!admin) return NAO_AUTORIZADO
+  // O mesmo conteúdo do editor do Painel, mais o plano.
+  const lido = lerFormulario(schemaAnuncio.extend({ planoCodigo: texto }), formData)
+  if (!lido.ok) return lido.estado
+  const d = lido.dados
+  const resultado = await container().criarAnuncioDoAdministrador.executar(admin.id, {
+    categoriaId: d.categoriaId,
+    uf: d.uf,
+    cidadeCodigo: d.cidadeCodigo,
+    titulo: d.titulo,
+    texto: d.texto,
+    precoCentavos: d.preco,
+    estilo: { moldura: d.moldura, estiloTitulo: d.estiloTitulo, alinhamento: d.alinhamento, estrelas: d.estrelas },
+    planoCodigo: d.planoCodigo,
+  })
+  if (!resultado.ok) return deResultado(resultado)
+  revalidatePath("/", "layout")
+  redirect(`/painel/anuncios/${resultado.valor.anuncioId}?${resultado.valor.publicado ? "novo=1" : "naoPublicado=1"}`)
 }
 
 const schemaAnuncio = z.object({

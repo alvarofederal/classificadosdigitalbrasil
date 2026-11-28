@@ -36,11 +36,14 @@ export class AvisarMensagemNovaUseCase {
     if (!dono || !dono.ativo) return ok("DONO_INDISPONIVEL")
 
     // RN-102: do cadastro do dono, só o nome entra na carta; o e-mail é apenas o destino.
+    // Feature 025 (RF-265): o administrador não tem "Minha conta"; as mensagens do anúncio dele ficam no Painel.
+    const doAdmin = dono.perfil === "ADMIN"
     const carta = montarAvisoDeMensagemNova({
       dono: { nome: dono.nome },
       anuncio,
       mensagem,
-      linkDasMensagens: this.enderecos.mensagensDoAnuncio(anuncio.id),
+      linkDasMensagens: doAdmin ? this.enderecos.mensagensNoPainel(anuncio.id) : this.enderecos.mensagensDoAnuncio(anuncio.id),
+      ondeLer: doAdmin ? "Painel" : "Minha conta",
       recebidasNoDia,
     })
     const envio = await this.correio.enviar({ nome: dono.nome, email: dono.email }, carta)

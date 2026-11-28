@@ -27,7 +27,7 @@ import type { Categoria } from "@/domain/categoria/categoria"
 import type { Assunto, SituacaoDoChamado } from "@/domain/chamado/chamado"
 import type { Plano } from "@/domain/plano/plano"
 import type { Pagamento, Prisma, PrismaClient } from "@/generated/prisma"
-import { ORDEM_DO_CADERNO, centavos, codigoDoPlano, noAr } from "./mapeadores"
+import { ORDEM_DA_VITRINE, ORDEM_DO_CADERNO, centavos, codigoDoPlano, noAr } from "./mapeadores"
 import { COM_PRECOS, emOrdemDeCatalogo, paraPagamento, paraPlano } from "./repositorios-pagamento"
 
 const FOTOS = { select: { id: true, url: true }, orderBy: [{ ordem: "asc" as const }, { criadoEm: "asc" as const }] }
@@ -150,7 +150,7 @@ export class PrismaClassificadosQuery implements ClassificadosQuery {
   async vitrine(agora: Date, limite: number) {
     const linhas = await this.db.anuncio.findMany({
       where: { planoCodigo: "VITRINE", ...noAr(agora) },
-      orderBy: [{ expiraEm: "desc" }, { id: "asc" }],
+      orderBy: ORDEM_DA_VITRINE,
       take: limite,
       select: SELECAO_PUBLICA,
     })
@@ -454,6 +454,7 @@ export class PrismaPainelQuery implements PainelQuery {
       ...(filtro.uf ? { uf: filtro.uf } : {}),
       ...(filtro.cidadeCodigo ? { cidadeCodigo: filtro.cidadeCodigo } : {}),
       ...(filtro.categoriaId ? { categoriaId: filtro.categoriaId } : {}),
+      ...(filtro.usuarioId ? { usuarioId: filtro.usuarioId } : {}),
       ...(filtro.dataInicial || filtro.dataFinal ? { criadoEm } : {}),
     }
     const [linhas, total] = await Promise.all([

@@ -21,6 +21,8 @@ MySQL com `relationMode = "prisma"` (sem chaves estrangeiras físicas; todo camp
 | `visitas_anuncio` | Visitas do anúncio (feature 013, ADR-18) | anuncioId + dia (DATE, Brasília) + chave (HMAC, sem IP) como chave primária, vezes (até 20), cidade, uf, pais |
 | `configuracoes` | Linha única `geral` | pixChave, pixNome, pixCidade (Pix estático de reserva) |
 
+`anuncios` ganhou na migração `20261127000000_anuncio_sem_prazo` (feature 025, ADR-26): `semPrazo` (falso por padrão), marca do anúncio do administrador sem prazo, gravada a partir de `expiraEm` (1º/1/9000) e usada só na ordem do caderno (RN-263).
+
 `usuarios` ganhou na migração `20261120000000_continuar_ou_desistir` (feature 024, ADR-25): `contatoEnviadoEm` (quando saiu o e-mail de continuar ou desistir; nulo = não saiu) e `contatoHash` (SHA-256 do código do link, único; RN-241), com o índice `(emailConfirmadoEm, contatoEnviadoEm)` para o lembrete e a rodada dos sem resposta.
 
 `anuncios` ganhou na migração `20261117000000_vencidos_e_mensagens` (feature 018, ADR-24): o valor `APAGADO` em `situacao`, `apagadoEm` e `avisoDeApagarPara` (o fim de prazo que já teve o e-mail de 7 dias, RN-187).
@@ -35,7 +37,7 @@ Na migração `20261116000000_banco_de_dias` (feature 017): `usuarios` ganhou `b
 
 ## Índices que importam
 
-- `anuncios (cidadeCodigo, categoriaId, situacao, expiraEm)`: a lista pública e a contagem por seção (RNF-01).
+- `anuncios (cidadeCodigo, categoriaId, situacao, expiraEm)`: a lista pública e a contagem por seção (RNF-01). A ordem da lista (plano, pagos antes dos sem prazo, fim) é feita sobre as poucas linhas de uma seção, sem índice próprio.
 - `anuncios (uf, cidadeCodigo)` e `anuncios (criadoEm)`: filtros do painel.
 - `pagamentos (anuncioId, situacao)`: cobrança pendente do anúncio.
 - `anuncios (planoCodigo, situacao, expiraEm)`: vitrine da capa.
@@ -48,5 +50,7 @@ Na migração `20261116000000_banco_de_dias` (feature 017): `usuarios` ganhou `b
 ## Situação do anúncio
 
 `AGUARDANDO_PAGAMENTO` → (Pix confirmado) → `PUBLICADO` → (data passa) expirado, sem mudar a coluna → (Pix confirmado) volta ao ar. `REMOVIDO` a qualquer momento; só o admin restaura.
+
+Feature 025: o anúncio do administrador vai de `AGUARDANDO_PAGAMENTO` a `PUBLICADO` na hora, pela cortesia sem prazo, com `expiraEm` em 1º/1/9000; não expira, e sai do caderno só desativado ou removido.
 
 Feature 018: expirado há 180 dias (ou aguardando pagamento criado há 180 dias) → `APAGADO`, pela rodada diária. Não volta. As mensagens do expirado são apagadas aos 90 dias, sem mudar a situação.

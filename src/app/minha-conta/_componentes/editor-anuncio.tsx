@@ -44,6 +44,7 @@ export function EditorAnuncio({
   banco,
   textoDoBotaoComBanco,
   avisoComBanco,
+  planosSemCobranca,
 }: {
   acao: (formData: FormData) => Promise<EstadoFormulario>
   categorias: Array<{ id: string; nome: string }>
@@ -60,6 +61,8 @@ export function EditorAnuncio({
   /** Texto do botão quando o anúncio vai ao ar com os dias do banco. */
   textoDoBotaoComBanco?: string
   avisoComBanco?: string
+  /** Feature 025 (RF-260): o anúncio do administrador escolhe só o plano, sem preço e sem dias. */
+  planosSemCobranca?: Array<{ codigo: string; nome: string }>
 }) {
   const [titulo, setTitulo] = useState(iniciais.titulo)
   const [texto, setTexto] = useState(iniciais.texto)
@@ -155,6 +158,19 @@ export function EditorAnuncio({
             banco={banco}
             aoMudarForma={setForma}
           />
+        )}
+
+        {planosSemCobranca && planosSemCobranca.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <Opcoes
+              nome="planoCodigo"
+              rotulo="Plano"
+              opcoes={Object.fromEntries(planosSemCobranca.map((p) => [p.codigo, p.nome]))}
+              valor={plano}
+              aoMudar={setPlano}
+            />
+            {erro("planoCodigo") && <p className="text-sm font-semibold text-perigo">{erro("planoCodigo")}</p>}
+          </div>
         )}
 
         {(forma === "BANCO" && avisoComBanco ? avisoComBanco : aviso) && (

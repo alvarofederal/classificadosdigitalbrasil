@@ -1,4 +1,4 @@
-// APRESENTAÇÃO — anúncios com filtros de data inicial e final, estado, cidade, seção e situação (RF-33, RF-34).
+// APRESENTAÇÃO — anúncios com filtros de data inicial e final, estado, cidade, seção e situação (RF-33, RF-34) e "Só os meus" (feature 025, RF-263).
 
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -7,9 +7,10 @@ import { SeletorLocalidade } from "@/components/seletor-localidade"
 import { SITUACOES_EXIBIDAS, type SituacaoExibida, situacaoExibida } from "@/domain/anuncio/anuncio"
 import { ufDe } from "@/domain/localidade/uf"
 import { container } from "@/infrastructure/container"
-import { formatarDia, formatarReais } from "@/lib/formatadores"
+import { formatarDia, formatarReais, prazoDoAnuncio } from "@/lib/formatadores"
 import { paginaDe, parametro } from "@/lib/formularios"
 import { NOMES_DOS_PLANOS } from "@/lib/planos"
+import { exigirPerfil } from "@/lib/sessao"
 import { SeloSituacao } from "../../minha-conta/_componentes/selo-situacao"
 import { BotaoAcao } from "../_componentes/botao-acao"
 import { confirmarPagamentoAction, removerAnuncioAdminAction, restaurarAnuncioAction } from "../actions"
@@ -19,10 +20,11 @@ export const metadata: Metadata = { title: "Anúncios", robots: { index: false }
 const POR_PAGINA = 20
 const DATA = /^\d{4}-\d{2}-\d{2}$/
 
-type Busca = Record<"pagina" | "dataInicial" | "dataFinal" | "uf" | "cidadeCodigo" | "categoria" | "situacao", string | undefined>
+type Busca = Record<"pagina" | "dataInicial" | "dataFinal" | "uf" | "cidadeCodigo" | "categoria" | "situacao" | "dono", string | undefined>
 
 export default async function Anuncios({ searchParams }: { searchParams: Promise<Busca> }) {
   const busca = await searchParams
+  const admin = await exigirPerfil("ADMIN")
   const c = container()
   const agora = c.relogio.agora()
 
@@ -34,9 +36,10 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
   const categoriaId = parametro(busca.categoria)
   const situacao = (Object.keys(SITUACOES_EXIBIDAS) as SituacaoExibida[]).find((s) => s === busca.situacao) ?? null
   const pagina = paginaDe(busca.pagina)
+  const soOsMeus = busca.dono === "meus"
 
   const [lista, categorias] = await Promise.all([
-    c.painel.anuncios({ pagina, porPagina: POR_PAGINA, dataInicial, dataFinal, uf, cidadeCodigo, categoriaId, situacao }, agora),
+    c.painel.anuncios({ pagina, porPagina: POR_PAGINA, dataInicial, dataFinal, uf, cidadeCodigo, categoriaId, situacao, usuarioId: soOsMeus ? admin.id : null }, agora),
     c.painel.categorias(),
   ])
 
@@ -48,6 +51,7 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
     if (cidadeCodigo) q.set("cidadeCodigo", String(cidadeCodigo))
     if (categoriaId) q.set("categoria", categoriaId)
     if (situacao) q.set("situacao", situacao)
+    if (soOsMeus) q.set("dono", "meus")
     if (p > 1) q.set("pagina", String(p))
     return `/painel/anuncios?${q.toString()}`
   }
@@ -55,6 +59,9 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
   return (
     <div className="flex flex-col gap-5">
       <Faixa como="h1">Anúncios ({lista.total})</Faixa>
+      <Link href="/painel/anuncios/novo" className="botao self-start">
+        Novo anúncio
+      </Link>
 
       <form className="cartao grid gap-3 p-4 md:grid-cols-2 lg:grid-cols-4" role="search">
         <div className="flex flex-col gap-1.5">
@@ -96,7 +103,11 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
             ))}
           </select>
         </div>
-        <div className="flex items-end gap-2 lg:col-span-2">
+        <label className="flex items-center gap-2 self-end pb-2">
+          <input type="checkbox" name="dono" value="meus" defaultChecked={soOsMeus} className="size-4 accent-tinta" />
+          <span className="rotulo">Só os meus</span>
+        </label>
+        <div className="flex items-end gap-2">
           <button type="submit" className="botao">
             Filtrar
           </button>
@@ -147,7 +158,7 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
                   <td className="whitespace-nowrap">{formatarDia(a.criadoEm)}</td>
                   <td>
                     <SeloSituacao situacao={exibida} />
-                    {exibida === "NO_AR" && <div className="mt-1 text-xs">até {formatarDia(a.expiraEm)}</div>}
+                    {exibida === "NO_AR" && <div className="mt-1 text-xs">{prazoDoAnuncio(a.expiraEm)}</div>}
                     {a.pagamentoPendente && (
                       <div className="mt-1 text-xs">
                         Pix {formatarReais(a.pagamentoPendente.valorCentavos)} · id <span className="font-mono">{a.pagamentoPendente.codigo}</span>

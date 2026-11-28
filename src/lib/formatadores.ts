@@ -1,5 +1,6 @@
 // APRESENTAÇÃO — formatação pt-BR. Regras não moram aqui; só a cara dos números e das datas.
 
+import { ehSemPrazo } from "@/domain/anuncio/sem-prazo"
 import { formatarReais } from "@/domain/shared/dinheiro"
 
 export { formatarReais }
@@ -14,6 +15,11 @@ const DATA_POR_EXTENSO = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day
 
 export function formatarDia(instante: Date | null): string {
   return instante ? DIA.format(instante) : "—"
+}
+
+/** Feature 025 (RF-262): "até 12/12/2026" ou, no anúncio do administrador, "sem prazo". */
+export function prazoDoAnuncio(expiraEm: Date | null): string {
+  return ehSemPrazo(expiraEm) ? "sem prazo" : `até ${formatarDia(expiraEm)}`
 }
 
 export function formatarDiaCurto(instante: Date | null): string {

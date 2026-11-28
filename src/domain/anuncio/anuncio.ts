@@ -3,6 +3,7 @@
 import type { ErrosDeCampo } from "../shared/result"
 import { validarTamanho } from "../shared/texto"
 import { ehUF } from "../localidade/uf"
+import { ehSemPrazo } from "./sem-prazo"
 
 export const LIMITES_DO_ANUNCIO = {
   tituloMin: 3,
@@ -147,8 +148,12 @@ export function podeAtivar(situacao: Situacao, expiraEm: Date | null, agora: Dat
   return situacaoExibida(situacao, expiraEm, agora) === "DESATIVADO"
 }
 
-/** RN-143: pagar soma os dias ao fim atual do anúncio publicado ou desativado; nos outros casos não há fim a aproveitar. */
+/**
+ * RN-143: pagar soma os dias ao fim atual do anúncio publicado ou desativado; nos outros casos não há fim a aproveitar.
+ * Feature 025 (RN-265): o sem prazo não tem fim a somar; os dias contam a partir de agora.
+ */
 export function fimQueContaNaRenovacao(situacao: Situacao, expiraEm: Date | null): Date | null {
+  if (ehSemPrazo(expiraEm)) return null
   return situacao === "PUBLICADO" || situacao === "DESATIVADO" ? expiraEm : null
 }
 

@@ -364,6 +364,7 @@ export class SegundoPlanoManual implements SegundoPlano {
 
 export const enderecosDeTeste: EnderecosDoSite = {
   mensagensDoAnuncio: (anuncioId) => `https://classificados.teste/minha-conta/anuncios/${anuncioId}#titulo-mensagens`,
+  mensagensNoPainel: (anuncioId) => `https://classificados.teste/painel/anuncios/${anuncioId}#titulo-mensagens`,
   anuncioEmMinhaConta: (anuncioId) => `https://classificados.teste/minha-conta/anuncios/${anuncioId}`,
   paginaDoAnuncio: (codigo) => `https://classificados.teste/anuncio/${codigo}`,
   contato: () => "https://classificados.teste/como-funciona#contato",

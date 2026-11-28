@@ -40,8 +40,10 @@ export interface DadosDoAvisoDeMensagem {
   dono: { nome: string }
   anuncio: { codigo: string; titulo: string }
   mensagem: NovaMensagem
-  /** Endereço da lista de mensagens do anúncio em Minha conta. */
+  /** Endereço da lista de mensagens do anúncio em Minha conta (ou no Painel, para o administrador). */
   linkDasMensagens: string
+  /** Feature 025 (RF-265): onde o dono lê as mensagens; sem o campo, Minha conta. */
+  ondeLer?: "Minha conta" | "Painel"
   /** Mensagens que o anúncio recebeu na janela, contando esta. */
   recebidasNoDia: number
 }
@@ -52,6 +54,7 @@ export interface DadosDoAvisoDeMensagem {
  */
 export function montarAvisoDeMensagemNova(dados: DadosDoAvisoDeMensagem): Carta {
   const { anuncio, mensagem } = dados
+  const ondeLer = dados.ondeLer === "Painel" ? "no Painel" : "em Minha conta"
   const email = emailParaResposta(mensagem.contato)
   const whatsapp = linkDoWhatsApp(mensagem.contato)
 
@@ -64,7 +67,7 @@ export function montarAvisoDeMensagemNova(dados: DadosDoAvisoDeMensagem): Carta 
     "O Classificados não pede pagamento, código nem senha por mensagem. Desconfie de links e de pedido de pagamento adiantado.",
   ]
   if (dados.recebidasNoDia >= AVISOS_POR_ANUNCIO_POR_DIA) {
-    observacoes.push(`Este é o ${AVISOS_POR_ANUNCIO_POR_DIA}º aviso deste anúncio em 24 horas. As próximas mensagens de hoje ficam só em Minha conta.`)
+    observacoes.push(`Este é o ${AVISOS_POR_ANUNCIO_POR_DIA}º aviso deste anúncio em 24 horas. As próximas mensagens de hoje ficam só ${ondeLer}.`)
   }
 
   return {
@@ -73,7 +76,7 @@ export function montarAvisoDeMensagemNova(dados: DadosDoAvisoDeMensagem): Carta 
     paragrafos: [`${mensagem.nome} escreveu sobre o seu anúncio "${anuncio.titulo}" (código ${anuncio.codigo}).`],
     citacao: { autor: mensagem.nome, texto: mensagem.texto },
     linhas,
-    botao: { rotulo: "Ver a mensagem em Minha conta", url: dados.linkDasMensagens },
+    botao: { rotulo: `Ver a mensagem ${ondeLer}`, url: dados.linkDasMensagens },
     observacoes,
     rodape: `Você recebeu este aviso porque alguém escreveu para um anúncio seu no ${RODAPE}.`,
     responderPara: email ? { nome: mensagem.nome, email } : null,

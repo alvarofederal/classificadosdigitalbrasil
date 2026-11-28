@@ -189,6 +189,17 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-245 | Enquanto houver cadastro esperando contato, o número aparece ao lado de "Usuários" no menu do Painel e de "Painel" no alto do site, para o administrador. |
 | RF-246 | Painel → Usuários mostra, na conta sem confirmação, se o e-mail foi mandado e quando ela será apagada, e permite mandar de novo. |
 
+### Anúncios do administrador (feature 025)
+
+| ID | Requisito |
+|---|---|
+| RF-260 | O menu do Painel tem "Novo anúncio": o administrador escreve o anúncio no editor do anunciante, escolhe qualquer plano (até Vitrine) e salva; o anúncio entra no caderno na hora, sem Pix e sem prazo, na conta dele. |
+| RF-261 | Depois de salvar, abre a tela do anúncio no Painel, com o aviso de que ele está no caderno, para subir fotos, editar, desativar, ativar ou remover. |
+| RF-262 | O anúncio sem prazo mostra "sem prazo" no lugar da data, na página pública, na lista e na tela do anúncio no Painel. |
+| RF-263 | Painel → Anúncios tem o filtro "Só os meus", com os anúncios da conta do administrador. |
+| RF-264 | Em "Publicar como cortesia", o anúncio do próprio administrador tem a opção "Sem prazo"; o sem prazo pode voltar a ter dias pela mesma cortesia. |
+| RF-265 | O aviso de mensagem nova num anúncio do administrador leva à tela do anúncio no Painel ("Ver a mensagem no Painel"). |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -312,6 +323,13 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-246 | Corrigir o e-mail na tela do código invalida o link mandado ao endereço antigo. |
 | RN-247 | Sem servidor de e-mail ou com falha no envio, nada fica registrado e o botão avisa. |
 | RN-248 | A carta leva só o primeiro nome, a data do cadastro, os dois caminhos e o prazo. |
+| RN-260 | Anúncio do administrador: sem limite de quantidade e sem cobrança; cada um fica registrado como cortesia de valor zero, sem prazo (a cortesia de 0 dias). Só a cortesia pode ter 0 dias. |
+| RN-261 | "Sem prazo" só vale para anúncio da conta do administrador que publica; anúncio de anunciante ou de parceiro continua com 1 a 365 dias na cortesia. |
+| RN-262 | O anúncio sem prazo não vence: não recebe o aviso de vencimento, não vira expirado e não é apagado pela rodada diária. Sai do caderno só quando o administrador desativa ou remove. |
+| RN-263 | Os planos seguem na ordem de sempre (RN-50); dentro do mesmo plano, os pagos vêm antes dos sem prazo. A Vitrine é o topo da seção, então quem pagou Vitrine fica acima de um Vitrine do administrador. |
+| RN-264 | Desativar o sem prazo não deixa prazo correndo; ativar põe de volta, ainda sem prazo. |
+| RN-265 | Trocar "sem prazo" por dias conta os dias a partir de agora. |
+| RN-266 | Os dados para o Google do anúncio sem prazo não levam data de validade do preço. |
 
 ## Requisitos não funcionais
 
