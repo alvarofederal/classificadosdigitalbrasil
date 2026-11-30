@@ -298,3 +298,16 @@ export async function mandarContinuarOuDesistirAction(usuarioId: string): Promis
   revalidatePath("/", "layout")
   return { ok: true, mensagem: `E-mail mandado. Sem resposta, a conta será apagada em ${formatarDia(resultado.valor.prazo)}.` }
 }
+
+// ── Corrigir o e-mail de uma conta (feature 027: RF-280, RN-280) ──
+
+export async function corrigirEmailDoUsuarioAction(usuarioId: string, formData: FormData): Promise<EstadoFormulario> {
+  const admin = await autorizar("ADMIN")
+  if (!admin) return NAO_AUTORIZADO
+  const lido = lerFormulario(z.object({ email: texto }), formData)
+  if (!lido.ok) return lido.estado
+  const resultado = await container().corrigirEmailPeloAdministrador.executar(usuarioId, lido.dados.email)
+  if (!resultado.ok) return deResultado(resultado)
+  revalidatePath("/painel", "layout")
+  return { ok: true, mensagem: `E-mail corrigido para ${resultado.valor.email}.` }
+}

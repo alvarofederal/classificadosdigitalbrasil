@@ -45,6 +45,7 @@ import {
 import { AvisarMensagemNovaUseCase, EnviarMensagemUseCase, MarcarMensagensLidasUseCase } from "@/application/use-cases/anuncios/mensagens"
 import { RegistrarResultadoUseCase } from "@/application/use-cases/anuncios/resultado"
 import { CriarAnuncioDoAdministradorUseCase } from "@/application/use-cases/anuncios/anuncio-do-administrador"
+import { CorrigirEmailPeloAdministradorUseCase } from "@/application/use-cases/admin/corrigir-email"
 import { ApagarVencidosUseCase, AvisarAntesDeApagarUseCase } from "@/application/use-cases/anuncios/guarda"
 import { AvisarVencimentosUseCase } from "@/application/use-cases/anuncios/vencimento"
 import { RegistrarVisitaUseCase, ResumirVisitasUseCase } from "@/application/use-cases/anuncios/visitas"
@@ -211,6 +212,8 @@ function montar() {
     corrigirEmailDoCadastro: new CorrigirEmailDoCadastroUseCase(usuarios, depsDoCodigo, cadastrosSemConfirmacao),
     // Feature 024 (ADR-25): cadastro sem confirmação, continuar ou desistir, com o lembrete do administrador.
     mandarContinuarOuDesistir: new MandarContinuarOuDesistirUseCase(cadastrosSemConfirmacao, correio, tokens, relogio, enderecos),
+    // Feature 027 (RF-280): o administrador corrige o e-mail gravado errado.
+    corrigirEmailPeloAdministrador: new CorrigirEmailPeloAdministradorUseCase(usuarios, depsDoCodigo.codigosPorEmail, relogio, cadastrosSemConfirmacao),
     lembreteDeCadastros: new LembreteDeCadastrosUseCase(cadastrosSemConfirmacao, relogio),
     continuarOuDesistir: new ContinuarOuDesistirUseCase(cadastrosSemConfirmacao, usuarios, tokens, relogio, presente),
     apagarCadastrosSemResposta: new ApagarCadastrosSemRespostaUseCase(cadastrosSemConfirmacao, relogio),

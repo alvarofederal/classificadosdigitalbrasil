@@ -210,6 +210,13 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-273 | As imagens de divulgação, a prévia do link e o cartaz A4 mostram o último preço antigo maior que o atual, riscado, junto do preço. |
 | RF-274 | O campo do preço no editor avisa que, com o anúncio no ar, baixar o preço deixa o valor antigo riscado. |
 
+### Corrigir o e-mail pelo Painel (feature 027)
+
+| ID | Requisito |
+|---|---|
+| RF-280 | Em Painel → Usuários, cada conta tem "Corrigir e-mail": o administrador digita o endereço certo e salva. |
+| RF-281 | O endereço corrigido passa a valer para entrar, para o "esqueci a senha" e para os avisos do site. |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -347,6 +354,11 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-274 | Anúncio sem preço não mostra preço antigo. |
 | RN-275 | O anúncio apagado pela rodada diária perde também os preços anteriores. |
 | RN-276 | Os dados para o Google continuam só com o preço atual. |
+| RN-280 | Só o administrador corrige o e-mail de outra conta. |
+| RN-281 | O endereço corrigido precisa ser válido e não pode estar em outra conta, nem escrito de outro jeito (RN-155). |
+| RN-282 | Corrigir o e-mail não muda a confirmação da conta. |
+| RN-283 | Os códigos em aberto e o link de continuar ou desistir mandados ao endereço antigo deixam de valer. |
+| RN-284 | A senha, as sessões e os anúncios da conta não mudam. |
 
 ## Requisitos não funcionais
 

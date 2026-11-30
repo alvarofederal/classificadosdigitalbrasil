@@ -9,6 +9,7 @@ import { formatarCelular, formatarDia, formatarReais } from "@/lib/formatadores"
 import { paginaDe, parametro } from "@/lib/formularios"
 import { cn } from "@/lib/utils"
 import { ContatoDoCadastro } from "../_componentes/contato-do-cadastro"
+import { CorrigirEmail } from "../_componentes/corrigir-email"
 
 export const metadata: Metadata = { title: "Usuários", robots: { index: false } }
 
@@ -98,6 +99,10 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                     {!u.emailConfirmado && <span className="ml-1 text-xs text-perigo">(e-mail não confirmado)</span>}
                     <br />
                     <span className="text-tinta-suave">{u.celular ? formatarCelular(u.celular) : "—"}</span>
+                    {/* Feature 027 (RF-280): o e-mail gravado errado, corrigido pelo administrador. */}
+                    <div className="mt-1">
+                      <CorrigirEmail usuarioId={u.id} emailAtual={u.email} />
+                    </div>
                     {/* Feature 024 (RF-240, RF-246): continuar ou desistir. */}
                     {!u.emailConfirmado && u.perfil === "ANUNCIANTE" && (
                       <div className="mt-1.5">
