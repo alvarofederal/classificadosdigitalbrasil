@@ -7,6 +7,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { codigoValido } from "@/domain/anuncio/anuncio"
 import { TITULOS_DO_CARTAZ, type TituloDoCartaz, tituloDoCartaz } from "@/domain/anuncio/cartaz"
+import { ultimoPrecoRiscado } from "@/domain/anuncio/precos-anteriores"
 import { container } from "@/infrastructure/container"
 import { formatarReais } from "@/lib/formatadores"
 import { urlImagem } from "@/lib/imagens"
@@ -27,6 +28,7 @@ export default async function Cartaz({ params, searchParams }: { params: Promise
   const link = linkCurtoDoAnuncio(anuncio.codigo)
   const qr = await qrCodeDoAnuncioEmDataUrl(anuncio.codigo, 520)
   const foto = anuncio.fotos[0]
+  const antes = ultimoPrecoRiscado(anuncio.precosAnteriores, anuncio.precoCentavos)
   // RN-190 e RN-191: a palavra do alto vem do endereço ou do padrão da seção.
   const titulo = tituloDoCartaz((await searchParams).titulo, anuncio.categoriaSlug)
   const ondeEQue = `${cidade ? `${cidade.nome}/${cidade.uf}` : ""} · ${anuncio.categoriaNome}`
@@ -83,7 +85,13 @@ export default async function Cartaz({ params, searchParams }: { params: Promise
         )}
 
         <p className="mt-5 whitespace-pre-line text-center text-2xl leading-snug">{anuncio.texto}</p>
-        {anuncio.precoCentavos !== null && <p className="mt-4 text-center font-manchete text-6xl">{formatarReais(anuncio.precoCentavos)}</p>}
+        {anuncio.precoCentavos !== null && (
+          <p className="mt-4 text-center font-manchete text-6xl">
+            {/* Feature 026 (RF-273): o último preço anterior maior que o atual, riscado. */}
+            {antes !== null && <s className="mr-5 align-middle text-4xl text-tinta-suave">{formatarReais(antes)}</s>}
+            {formatarReais(anuncio.precoCentavos)}
+          </p>
+        )}
 
         <div className="mt-auto flex items-center justify-center gap-6 border-t-2 border-tinta pt-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}

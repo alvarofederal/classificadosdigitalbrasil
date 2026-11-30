@@ -1,9 +1,11 @@
 // APRESENTAÇÃO — o anúncio do caderno, igual na página, na prévia do editor e na página do anúncio.
 // Formatação dinâmica (moldura, título, alinhamento, estrelas) sempre na mesma cor de tinta.
 // Planos Destaque e Vitrine ganham a moldura de destaque por fora (RN-52).
+// Feature 026 (RF-271, RF-272): preços anteriores riscados; todos na página, o último na caixa do caderno.
 
 import type { ReactNode } from "react"
 import type { EstiloDoAnuncio } from "@/domain/anuncio/anuncio"
+import { precosRiscados } from "@/domain/anuncio/precos-anteriores"
 import { formatarReais } from "@/lib/formatadores"
 import { cn } from "@/lib/utils"
 
@@ -12,6 +14,8 @@ export interface ConteudoDaCaixa {
   texto: string
   precoCentavos: number | null
   estilo: EstiloDoAnuncio
+  /** Feature 026: preços que já estiveram no ar, do mais antigo ao mais recente. */
+  precosAnteriores?: number[]
 }
 
 const MOLDURA: Record<EstiloDoAnuncio["moldura"], string> = {
@@ -49,6 +53,9 @@ export function CaixaAnuncio({
   className?: string
 }) {
   const { titulo, texto, precoCentavos, estilo } = conteudo
+  // RN-273: só os maiores que o atual; a caixa do caderno é pequena e leva só o último.
+  const riscados = precosRiscados(conteudo.precosAnteriores, precoCentavos)
+  const antes = grande ? riscados : riscados.slice(-1)
   const centro = estilo.alinhamento === "CENTRO"
   const textoDoTitulo = titulo || "TÍTULO DO ANÚNCIO"
 
@@ -79,7 +86,16 @@ export function CaixaAnuncio({
         {texto || "O texto do seu anúncio aparece aqui, do jeito que vai sair no caderno."}
       </p>
       {precoCentavos !== null && (
-        <p className={cn("font-titulo font-bold", grande ? "mt-2 text-xl" : "mt-0.5 text-[0.8rem]")}>{formatarReais(precoCentavos)}</p>
+        <p className={cn("font-titulo font-bold", grande ? "mt-2 text-xl" : "mt-0.5 text-[0.8rem]")}>
+          {antes.map((valor) => (
+            <s key={valor} className={cn("font-normal text-tinta-suave", grande ? "mr-3 text-base" : "mr-1.5 text-[0.72rem]")}>
+              <span className="sr-only">Antes: </span>
+              {formatarReais(valor)}
+            </s>
+          ))}
+          {antes.length > 0 && <span className="sr-only">Agora: </span>}
+          {formatarReais(precoCentavos)}
+        </p>
       )}
       {estilo.estrelas && (
         <div className={grande ? "mt-2" : "mt-1"}>

@@ -27,7 +27,7 @@ import type { Categoria } from "@/domain/categoria/categoria"
 import type { Assunto, SituacaoDoChamado } from "@/domain/chamado/chamado"
 import type { Plano } from "@/domain/plano/plano"
 import type { Pagamento, Prisma, PrismaClient } from "@/generated/prisma"
-import { ORDEM_DA_VITRINE, ORDEM_DO_CADERNO, centavos, codigoDoPlano, noAr } from "./mapeadores"
+import { ORDEM_DA_VITRINE, ORDEM_DO_CADERNO, centavos, codigoDoPlano, noAr, precosDoBanco } from "./mapeadores"
 import { COM_PRECOS, emOrdemDeCatalogo, paraPagamento, paraPlano } from "./repositorios-pagamento"
 
 const FOTOS = { select: { id: true, url: true }, orderBy: [{ ordem: "asc" as const }, { criadoEm: "asc" as const }] }
@@ -46,6 +46,7 @@ const SELECAO_PUBLICA = {
   uf: true,
   cidadeCodigo: true,
   expiraEm: true,
+  precosAnteriores: true,
   categoria: { select: { nome: true, slug: true } },
   fotos: FOTOS,
 } satisfies Prisma.AnuncioSelect
@@ -67,6 +68,7 @@ function paraPublico(linha: LinhaPublica): AnuncioPublicoDTO {
     categoriaNome: linha.categoria.nome,
     categoriaSlug: linha.categoria.slug,
     expiraEm: linha.expiraEm,
+    precosAnteriores: precosDoBanco(linha.precosAnteriores),
   }
 }
 

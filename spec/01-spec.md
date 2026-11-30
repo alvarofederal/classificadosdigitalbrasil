@@ -200,6 +200,16 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-264 | Em "Publicar como cortesia", o anúncio do próprio administrador tem a opção "Sem prazo"; o sem prazo pode voltar a ter dias pela mesma cortesia. |
 | RF-265 | O aviso de mensagem nova num anúncio do administrador leva à tela do anúncio no Painel ("Ver a mensagem no Painel"). |
 
+### Preços anteriores riscados (feature 026)
+
+| ID | Requisito |
+|---|---|
+| RF-270 | Quando o preço de um anúncio no ar muda, o preço que sai fica guardado; o anúncio guarda os 3 últimos. |
+| RF-271 | A página do anúncio mostra, riscados antes do preço atual, os preços antigos maiores que ele, até 3, do mais antigo ao mais recente. |
+| RF-272 | A caixa do caderno mostra o último preço antigo maior que o atual, riscado, ao lado do preço. |
+| RF-273 | As imagens de divulgação, a prévia do link e o cartaz A4 mostram o último preço antigo maior que o atual, riscado, junto do preço. |
+| RF-274 | O campo do preço no editor avisa que, com o anúncio no ar, baixar o preço deixa o valor antigo riscado. |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -330,6 +340,13 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-264 | Desativar o sem prazo não deixa prazo correndo; ativar põe de volta, ainda sem prazo. |
 | RN-265 | Trocar "sem prazo" por dias conta os dias a partir de agora. |
 | RN-266 | Os dados para o Google do anúncio sem prazo não levam data de validade do preço. |
+| RN-270 | Só se guarda o preço que esteve no ar: a troca conta quando o anúncio está no ar na hora em que o preço muda. |
+| RN-271 | Pôr, tirar ou repetir o preço não é troca. |
+| RN-272 | O anúncio guarda no máximo 3 preços anteriores; o quarto empurra o mais antigo para fora. |
+| RN-273 | Só aparece riscado o preço antigo maior que o atual; um mesmo valor aparece uma vez só. |
+| RN-274 | Anúncio sem preço não mostra preço antigo. |
+| RN-275 | O anúncio apagado pela rodada diária perde também os preços anteriores. |
+| RN-276 | Os dados para o Google continuam só com o preço atual. |
 
 ## Requisitos não funcionais
 

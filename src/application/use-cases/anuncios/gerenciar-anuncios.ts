@@ -4,11 +4,13 @@ import {
   ALFABETO_DO_CODIGO,
   type ConteudoDoAnuncio,
   TAMANHO_DO_CODIGO,
+  estaNoAr,
   normalizarConteudo,
   podeAtivar,
   podeDesativar,
   validarConteudo,
 } from "@/domain/anuncio/anuncio"
+import { precosDepoisDaTroca } from "@/domain/anuncio/precos-anteriores"
 import { conferirUsoDoBanco, ehTipoDeDia } from "@/domain/banco/banco-de-dias"
 import { type ErrosDeCampo, type Result, falha, falhaDeValidacao, ok } from "@/domain/shared/result"
 import type { Perfil } from "@/domain/usuario/usuario"
@@ -134,9 +136,14 @@ export class EditarAnuncioUseCase {
     private readonly anuncios: AnuncioRepository,
     private readonly categorias: CategoriaRepository,
     private readonly localidades: Localidades,
+    /** Feature 026 (RN-270): saber se o anúncio está no ar na hora da troca do preço. */
+    private readonly relogio: Relogio,
   ) {}
 
-  /** RN-11: o texto e a formatação mudam a qualquer momento; o tempo no ar não muda. */
+  /**
+   * RN-11: o texto e a formatação mudam a qualquer momento; o tempo no ar não muda.
+   * Feature 026 (RF-270): o preço que sai com o anúncio no ar fica guardado, na mesma gravação.
+   */
   async executar(ator: Ator, anuncioId: string, entrada: ConteudoDoAnuncio): Promise<Result<true>> {
     const anuncio = await this.anuncios.buscarPorId(anuncioId)
     // Feature 018 (RN-189): do apagado só fica o registro mínimo; não há o que editar.
@@ -147,7 +154,9 @@ export class EditarAnuncioUseCase {
     const erros = await validarComCatalogos(conteudo, this.categorias, this.localidades, anuncio.categoriaId)
     if (Object.keys(erros).length > 0) return falhaDeValidacao(erros)
 
-    await this.anuncios.atualizar({ ...anuncio, ...conteudo })
+    const estavaNoAr = estaNoAr(anuncio.situacao, anuncio.expiraEm, this.relogio.agora())
+    const precosAnteriores = precosDepoisDaTroca(anuncio.precosAnteriores ?? [], anuncio.precoCentavos, conteudo.precoCentavos, estavaNoAr)
+    await this.anuncios.atualizar({ ...anuncio, ...conteudo, precosAnteriores })
     return ok(true)
   }
 }

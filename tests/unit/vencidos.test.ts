@@ -374,7 +374,7 @@ describe("O anúncio apagado não volta (RN-189)", () => {
 
   it("RN-189: não se edita, nem pelo administrador", async () => {
     const t = await comApagado()
-    const editar = new EditarAnuncioUseCase(t.anuncios, t.categorias, localidades)
+    const editar = new EditarAnuncioUseCase(t.anuncios, t.categorias, localidades, t.relogio)
     const conteudo = { categoriaId: "cat-veiculos", uf: "DF", cidadeCodigo: 5300108, titulo: "Vendo Gol", texto: "Completo e revisado.", precoCentavos: null, estilo: ESTILO_PADRAO }
     expect(await editar.executar(DONO, t.id, conteudo)).toMatchObject({ ok: false, codigo: "NAO_ENCONTRADO" })
     expect(await editar.executar(ADMIN, t.id, conteudo)).toMatchObject({ ok: false, codigo: "NAO_ENCONTRADO" })

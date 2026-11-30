@@ -392,7 +392,8 @@ export class PrismaGuardaDosVencidosRepository implements GuardaDosVencidosRepos
       // RN-185: atualização condicionada; se o anúncio foi renovado depois da busca, não entra mais no corte e fica como está.
       const { count } = await tx.anuncio.updateMany({
         where: { id: anuncioId, ...dentroDosCortes(cortes) },
-        data: { situacao: "APAGADO", apagadoEm: quando, titulo: "", texto: "", preco: null, avisoDeVencimentoPara: null },
+        // Feature 026 (RN-275): os preços anteriores saem junto com o preço.
+        data: { situacao: "APAGADO", apagadoEm: quando, titulo: "", texto: "", preco: null, precosAnteriores: null, avisoDeVencimentoPara: null },
       })
       if (count === 0) return null
       const fotos = await tx.fotoAnuncio.findMany({ where: { anuncioId }, select: { publicId: true } })

@@ -6,6 +6,7 @@
 import { ImageResponse } from "next/og"
 import { codigoValido } from "@/domain/anuncio/anuncio"
 import { TITULOS_DO_CARTAZ, tituloDoCartaz } from "@/domain/anuncio/cartaz"
+import { ultimoPrecoRiscado } from "@/domain/anuncio/precos-anteriores"
 import { resumir } from "@/domain/anuncio/divulgacao"
 import { container } from "@/infrastructure/container"
 import { formatarReais } from "@/lib/formatadores"
@@ -23,6 +24,8 @@ const FORMATOS = {
 } as const
 
 const TINTA = "#111111"
+/** Feature 026: o preço anterior riscado, mais claro que a tinta. */
+const SUAVE = "#555555"
 
 export async function GET(_requisicao: Request, { params }: { params: Promise<{ codigo: string; arquivo: string }> }) {
   const { codigo: bruto, arquivo } = await params
@@ -48,6 +51,9 @@ export async function GET(_requisicao: Request, { params }: { params: Promise<{ 
   const vendeSe = palavra !== "classificados" ? TITULOS_DO_CARTAZ[palavra].toUpperCase() : null
   const titulo = anuncio.titulo.toUpperCase()
   const preco = anuncio.precoCentavos !== null ? formatarReais(anuncio.precoCentavos) : null
+  // Feature 026 (RF-273): o último preço anterior maior que o atual, riscado ao lado do preço.
+  const precoAntigo = ultimoPrecoRiscado(anuncio.precosAnteriores, anuncio.precoCentavos)
+  const antes = precoAntigo !== null ? formatarReais(precoAntigo) : null
   // RN-204: o link curto, sem o "https://", em letra grande.
   const link = linkCurtoDoAnuncio(anuncio.codigo).replace(/^https?:\/\//, "")
   // RF-222: o mesmo QR Code do anúncio (feature 022), no rodapé.
@@ -61,7 +67,7 @@ export async function GET(_requisicao: Request, { params }: { params: Promise<{ 
   const texto = resumir(anuncio.texto, vertical ? (foto ? 160 : 420) : foto ? 120 : 260)
 
   const [manchete, corpo] = await Promise.all([
-    carregarFonte("Anton", `CLASSIFICADOS${vendeSe ?? ""}: ${titulo}${preco ?? ""}`),
+    carregarFonte("Anton", `CLASSIFICADOS${vendeSe ?? ""}: ${titulo}${preco ?? ""}${antes ?? ""}`),
     carregarFonte("PT+Serif", `DIGITAIS DO BRASIL${ondeEQue}${texto}Fotos e contato: aponte a câmera ou acesse${link}`),
   ])
   const ANTON = manchete ? "Anton" : undefined
@@ -124,7 +130,12 @@ export async function GET(_requisicao: Request, { params }: { params: Promise<{ 
         </div>
         {foto && <div style={{ display: "flex", flexShrink: 0 }}>{imagemDaFoto(872, 470)}</div>}
         <div style={{ display: "flex", flexShrink: 0, fontSize: foto ? 38 : 56, lineHeight: 1.3, textAlign: "center", justifyContent: "center" }}>{texto}</div>
-        {preco && <div style={{ display: "flex", flexShrink: 0, justifyContent: "center", fontSize: foto ? 104 : 150, fontFamily: ANTON, lineHeight: 1 }}>{preco}</div>}
+        {preco && (
+          <div style={{ display: "flex", flexShrink: 0, flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 28, fontSize: foto ? 104 : 150, fontFamily: ANTON, lineHeight: 1 }}>
+            {antes && <span style={{ fontSize: foto ? 58 : 80, color: SUAVE, textDecoration: "line-through" }}>{antes}</span>}
+            <span>{preco}</span>
+          </div>
+        )}
       </div>
     </div>
   ) : (
@@ -138,14 +149,24 @@ export async function GET(_requisicao: Request, { params }: { params: Promise<{ 
             {imagemDaFoto(390, 390)}
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <div style={{ display: "flex", fontSize: 30, lineHeight: 1.3 }}>{texto}</div>
-              {preco && <div style={{ display: "flex", fontSize: 84, fontFamily: ANTON, marginTop: "auto", lineHeight: 1 }}>{preco}</div>}
+              {preco && (
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20, fontSize: 84, fontFamily: ANTON, marginTop: "auto", lineHeight: 1 }}>
+                  {antes && <span style={{ fontSize: 46, color: SUAVE, textDecoration: "line-through" }}>{antes}</span>}
+                  <span>{preco}</span>
+                </div>
+              )}
             </div>
           </div>
         ) : (
           // Sem foto: texto maior e tudo no centro, sem um buraco no meio.
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", alignItems: "center", gap: 30 }}>
             <div style={{ display: "flex", fontSize: 46, lineHeight: 1.3, textAlign: "center", justifyContent: "center" }}>{texto}</div>
-            {preco && <div style={{ display: "flex", fontSize: 110, fontFamily: ANTON, lineHeight: 1 }}>{preco}</div>}
+            {preco && (
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 24, fontSize: 110, fontFamily: ANTON, lineHeight: 1 }}>
+                {antes && <span style={{ fontSize: 60, color: SUAVE, textDecoration: "line-through" }}>{antes}</span>}
+                <span>{preco}</span>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -47,7 +47,7 @@ function montar() {
   return {
     ...c,
     criar: new CriarAnuncioUseCase(c.anuncios, c.categorias, localidades, c.codigos, c.depsDePagamento),
-    editar: new EditarAnuncioUseCase(c.anuncios, c.categorias, localidades),
+    editar: new EditarAnuncioUseCase(c.anuncios, c.categorias, localidades, c.relogio),
     remover: new RemoverAnuncioUseCase(c.anuncios, c.pagamentos, c.gateway),
     restaurar: new RestaurarAnuncioUseCase(c.anuncios),
     ativarOuDesativar: new AtivarOuDesativarAnuncioUseCase(c.anuncios, c.relogio),

@@ -131,7 +131,7 @@ export function EditorAnuncio({
           />
         </Campo>
 
-        <Campo rotulo="Preço (opcional)" nome="preco" erro={erro("preco")} dica="Ex.: 22.000,00. Deixe em branco para não mostrar.">
+        <Campo rotulo="Preço (opcional)" nome="preco" erro={erro("preco")} dica="Ex.: 22.000,00. Deixe em branco para não mostrar. Com o anúncio no ar, se você baixar o preço, o valor antigo aparece riscado.">
           <input {...aria("preco", erro("preco"))} className="campo" inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} placeholder="0,00" />
         </Campo>
 

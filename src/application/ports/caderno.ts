@@ -46,6 +46,8 @@ export interface AnuncioRegistro {
   prioridade: number
   publicadoEm: Date | null
   expiraEm: Date | null
+  /** Feature 026 (RF-270): até 3 preços que já estiveram no ar, do mais antigo ao mais recente; sem o campo, nenhum. */
+  precosAnteriores?: number[]
 }
 
 export interface AnuncioRepository {

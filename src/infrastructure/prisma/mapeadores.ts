@@ -36,7 +36,22 @@ export function paraAnuncio(linha: Anuncio): AnuncioRegistro {
     prioridade: linha.prioridade,
     publicadoEm: linha.publicadoEm,
     expiraEm: linha.expiraEm,
+    precosAnteriores: precosDoBanco(linha.precosAnteriores),
   }
+}
+
+/** Feature 026 (ADR-27): até 3 valores em centavos, separados por vírgula; nulo = nenhum. */
+export function precosDoBanco(texto: string | null): number[] {
+  if (!texto) return []
+  return texto
+    .split(",")
+    .map((v) => Number(v))
+    .filter((v) => Number.isSafeInteger(v) && v >= 0)
+}
+
+export function precosParaOBanco(precos: readonly number[] | undefined): string | null | undefined {
+  if (precos === undefined) return undefined
+  return precos.length > 0 ? precos.join(",") : null
 }
 
 export function dadosDoAnuncio(anuncio: Omit<AnuncioRegistro, "id">) {
@@ -60,6 +75,8 @@ export function dadosDoAnuncio(anuncio: Omit<AnuncioRegistro, "id">) {
     expiraEm: anuncio.expiraEm,
     // Feature 025 (RN-263): a marca sai da data, a cada gravação; serve só para a ordem do caderno e da vitrine.
     semPrazo: ehSemPrazo(anuncio.expiraEm),
+    // Feature 026: sem o campo no registro, a coluna fica como está.
+    precosAnteriores: precosParaOBanco(anuncio.precosAnteriores),
   }
 }
 

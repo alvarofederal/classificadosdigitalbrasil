@@ -222,7 +222,7 @@ function montar() {
 
     criarAnuncio: new CriarAnuncioUseCase(anuncios, categorias, localidades, codigos, depsDePagamento, { repositorio: banco, usar: usarDiasDoBanco }),
     usarDiasDoBanco,
-    editarAnuncio: new EditarAnuncioUseCase(anuncios, categorias, localidades),
+    editarAnuncio: new EditarAnuncioUseCase(anuncios, categorias, localidades, relogio),
     removerAnuncio: new RemoverAnuncioUseCase(anuncios, pagamentos, gateway),
     restaurarAnuncio: new RestaurarAnuncioUseCase(anuncios),
     ativarOuDesativar: new AtivarOuDesativarAnuncioUseCase(anuncios, relogio),

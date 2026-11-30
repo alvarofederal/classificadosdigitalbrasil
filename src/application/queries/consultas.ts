@@ -34,6 +34,8 @@ export interface AnuncioPublicoDTO {
   categoriaNome: string
   categoriaSlug: string
   expiraEm: Date | null
+  /** Feature 026 (RF-271 a RF-273): preços que já estiveram no ar, do mais antigo ao mais recente. */
+  precosAnteriores?: number[]
 }
 
 export interface ClassificadosQuery {

@@ -2,6 +2,7 @@
 
 import { ImageResponse } from "next/og"
 import { codigoValido } from "@/domain/anuncio/anuncio"
+import { ultimoPrecoRiscado } from "@/domain/anuncio/precos-anteriores"
 import { container } from "@/infrastructure/container"
 import { formatarReais } from "@/lib/formatadores"
 import { carregarFonte } from "@/lib/og"
@@ -18,7 +19,10 @@ export default async function Imagem({ params }: { params: Promise<{ codigo: str
   const titulo = anuncio?.titulo.toUpperCase() ?? "ANUNCIE AQUI"
   const texto = anuncio ? (anuncio.texto.length > 170 ? `${anuncio.texto.slice(0, 167)}…` : anuncio.texto) : "Classificados por cidade no formato do jornal."
   const preco = anuncio?.precoCentavos != null ? formatarReais(anuncio.precoCentavos) : null
-  const manchete = await carregarFonte("Anton", `CLASSIFICADOS${titulo}${preco ?? ""}`)
+  // Feature 026 (RF-273): o último preço anterior maior que o atual, riscado ao lado do preço.
+  const precoAntigo = anuncio ? ultimoPrecoRiscado(anuncio.precosAnteriores, anuncio.precoCentavos) : null
+  const antes = precoAntigo !== null ? formatarReais(precoAntigo) : null
+  const manchete = await carregarFonte("Anton", `CLASSIFICADOS${titulo}${preco ?? ""}${antes ?? ""}`)
   const ANTON = manchete ? "Anton" : undefined
   const faixaDeCima = cidade ? `${cidade.nome.toUpperCase()}/${cidade.uf} · ${anuncio?.categoriaNome.toUpperCase()}` : ""
   const corpo = await carregarFonte("PT+Serif", `DIGITAIS DO BRASIL${faixaDeCima}${texto}`)
@@ -40,7 +44,12 @@ export default async function Imagem({ params }: { params: Promise<{ codigo: str
           <div style={{ display: "flex", flexDirection: "column", flex: 1, border: "2px solid #111", padding: "20px 28px" }}>
             <div style={{ display: "flex", background: "#111", color: "#fff", fontSize: 54, fontFamily: ANTON, padding: "4px 14px" }}>{titulo}</div>
             <div style={{ display: "flex", fontSize: 32, lineHeight: 1.3, marginTop: 16 }}>{texto}</div>
-            {preco && <div style={{ display: "flex", fontSize: 52, fontFamily: ANTON, marginTop: "auto" }}>{preco}</div>}
+            {preco && (
+              <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 52, fontFamily: ANTON, marginTop: "auto" }}>
+                {antes && <span style={{ fontSize: 32, color: "#555555", textDecoration: "line-through" }}>{antes}</span>}
+                <span>{preco}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

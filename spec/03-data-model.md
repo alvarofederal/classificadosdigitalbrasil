@@ -21,6 +21,8 @@ MySQL com `relationMode = "prisma"` (sem chaves estrangeiras físicas; todo camp
 | `visitas_anuncio` | Visitas do anúncio (feature 013, ADR-18) | anuncioId + dia (DATE, Brasília) + chave (HMAC, sem IP) como chave primária, vezes (até 20), cidade, uf, pais |
 | `configuracoes` | Linha única `geral` | pixChave, pixNome, pixCidade (Pix estático de reserva) |
 
+`anuncios` ganhou na migração `20261130000000_precos_anteriores` (feature 026, ADR-27): `precosAnteriores` (até 3 preços que já estiveram no ar, em centavos, separados por vírgula, do mais antigo ao mais recente; nulo = nenhum). A rodada dos vencidos zera a coluna ao apagar o anúncio (RN-275).
+
 `anuncios` ganhou na migração `20261127000000_anuncio_sem_prazo` (feature 025, ADR-26): `semPrazo` (falso por padrão), marca do anúncio do administrador sem prazo, gravada a partir de `expiraEm` (1º/1/9000) e usada só na ordem do caderno (RN-263).
 
 `usuarios` ganhou na migração `20261120000000_continuar_ou_desistir` (feature 024, ADR-25): `contatoEnviadoEm` (quando saiu o e-mail de continuar ou desistir; nulo = não saiu) e `contatoHash` (SHA-256 do código do link, único; RN-241), com o índice `(emailConfirmadoEm, contatoEnviadoEm)` para o lembrete e a rodada dos sem resposta.

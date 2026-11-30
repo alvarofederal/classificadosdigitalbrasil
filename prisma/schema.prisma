@@ -237,6 +237,7 @@ model Anuncio {
   publicadoEm           DateTime?
   expiraEm              DateTime?
   semPrazo              Boolean             @default(false) // feature 025 (RN-263, ADR-26): anúncio do administrador sem prazo; só para a ordem
+  precosAnteriores      String?             @db.VarChar(60) // feature 026 (RF-270, ADR-27): até 3 preços em centavos, separados por vírgula, do mais antigo ao mais recente
   avisoDeVencimentoPara DateTime? // feature 012 (RN-120): o fim de prazo que já teve aviso por e-mail
   resultado             ResultadoDoAnuncio? // feature 021 (RN-211): "Fechou negócio?"; nulo = sem resposta
   resultadoEm           DateTime?
