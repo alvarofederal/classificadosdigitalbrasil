@@ -11,7 +11,7 @@ import { container } from "@/infrastructure/container"
 import { plural } from "@/lib/formatadores"
 import { precoInicial } from "@/lib/planos"
 import { chamadaDaSecao, descricaoDaSecao } from "@/lib/secoes"
-import { caminhoDaSecao } from "@/lib/site"
+import { caminhoDaCidade, caminhoDaSecao } from "@/lib/site"
 import { cidadeDoEndereco } from "../../localizar"
 
 const POR_SECAO = 8
@@ -55,7 +55,15 @@ export default async function PaginaDaCidade({ params }: Props) {
         <h1 className="font-titulo text-xl font-bold uppercase sm:text-2xl">
           {cidade.nome}/{cidade.uf}
         </h1>
-        <span className="font-titulo text-xs uppercase tracking-wider">{total > 0 ? plural(total, "anúncio no ar", "anúncios no ar") : "Nenhum anúncio no ar ainda"}</span>
+        <span className="flex gap-4 font-titulo text-xs uppercase tracking-wider">
+          <span>{total > 0 ? plural(total, "anúncio no ar", "anúncios no ar") : "Nenhum anúncio no ar ainda"}</span>
+          {/* Feature 028 (RF-290): a Edição da semana da cidade. */}
+          {total > 0 && (
+            <Link href={`${caminhoDaCidade(cidade)}/edicao`} className="underline hover:no-underline">
+              Edição da semana
+            </Link>
+          )}
+        </span>
       </div>
 
       <Caderno className="mt-3">

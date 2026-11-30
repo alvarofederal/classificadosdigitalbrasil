@@ -69,6 +69,12 @@ export default async function PaginaDaSecao({ params, searchParams }: Props) {
         </h1>
         <span className="flex gap-4 font-titulo text-xs uppercase tracking-wider">
           <span>{plural(lista.total, "anúncio", "anúncios")}</span>
+          {/* Feature 028 (RF-290): a Edição da semana desta seção. */}
+          {lista.total > 0 && (
+            <Link href={`${caminhoDaCidade(cidade)}/edicao?secao=${encodeURIComponent(secao.slug)}`} className="underline hover:no-underline">
+              Edição da semana
+            </Link>
+          )}
           <Link href={caminhoDaCidade(cidade)} className="hover:underline">
             Todas as seções
           </Link>

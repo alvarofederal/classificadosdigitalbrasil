@@ -17,6 +17,11 @@ export function qrCodeDoAnuncioEmDataUrl(codigo: string, largura: number): Promi
   return QRCode.toDataURL(linkCurtoDoAnuncio(codigo), { ...OPCOES, width: largura })
 }
 
+/** Feature 028 (RN-294): o QR de um endereço do site, como o caderno da cidade na Edição da semana; mesma tinta e margem. */
+export function qrCodeEmDataUrl(endereco: string, largura: number): Promise<string> {
+  return QRCode.toDataURL(endereco, { ...OPCOES, width: largura })
+}
+
 /** O arquivo PNG do QR, para baixar (RF-223). */
 export function qrCodeDoAnuncioEmPng(codigo: string, largura: number): Promise<Buffer> {
   return QRCode.toBuffer(linkCurtoDoAnuncio(codigo), { ...OPCOES, type: "png", width: largura })

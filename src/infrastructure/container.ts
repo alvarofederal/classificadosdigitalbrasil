@@ -66,6 +66,7 @@ import {
   PremiarConviteUseCase,
   VerConviteUseCase,
 } from "@/application/use-cases/convites/convites"
+import { MontarEdicaoDaSemanaUseCase } from "@/application/use-cases/publico/edicao-da-semana"
 import { AbrirChamadoUseCase, LocalizarCidadeUseCase } from "@/application/use-cases/publico/publico"
 import { CorreioDesligado, CorreioNoTerminal, CorreioSmtp, lerConfiguracaoDoCorreio } from "./email/correio-smtp"
 import { CatalogoIbge } from "./localidades/catalogo-ibge"
@@ -176,6 +177,7 @@ function montar() {
   const processarPagamentoDoGateway = new ProcessarPagamentoDoGatewayUseCase(pagamentos, gateway, confirmarPagamento)
   const guarda = new PrismaGuardaDosVencidosRepository(prisma)
   const cadastrosSemConfirmacao = new PrismaCadastroSemConfirmacaoRepository(prisma)
+  const classificados = new PrismaClassificadosQuery(prisma)
 
   return {
     relogio,
@@ -267,7 +269,9 @@ function montar() {
     apagarVencidos: new ApagarVencidosUseCase(guarda, pagamentos, gateway, storage, relogio),
     avisarAntesDeApagar: new AvisarAntesDeApagarUseCase(guarda, correio, relogio, enderecos),
 
-    classificados: new PrismaClassificadosQuery(prisma),
+    classificados,
+    // Feature 028 (RF-292): a Edição da semana, montada na hora com o que está no ar.
+    montarEdicaoDaSemana: new MontarEdicaoDaSemanaUseCase(classificados, relogio),
     minhaConta: new PrismaMinhaContaQuery(prisma),
     painel: new PrismaPainelQuery(prisma),
   }

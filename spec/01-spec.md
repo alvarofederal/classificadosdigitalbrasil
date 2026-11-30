@@ -217,6 +217,15 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-280 | Em Painel → Usuários, cada conta tem "Corrigir e-mail": o administrador digita o endereço certo e salva. |
 | RF-281 | O endereço corrigido passa a valer para entrar, para o "esqueci a senha" e para os avisos do site. |
 
+### Edição da semana (feature 028)
+
+| ID | Requisito |
+|---|---|
+| RF-290 | Cada cidade tem a página "Edição da semana", aberta a qualquer pessoa, com link na página da cidade e na de cada seção. |
+| RF-291 | A edição sai em imagem para grupos (1080 × 1350), imagem para o status (1080 × 1920) e página A4 para imprimir; as imagens com baixar e compartilhar com a imagem. |
+| RF-292 | A edição sai da cidade inteira ou de uma seção só, escolhida na página. |
+| RF-293 | A página traz o texto pronto da edição, para copiar ou mandar pelo WhatsApp. |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -359,6 +368,14 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-282 | Corrigir o e-mail não muda a confirmação da conta. |
 | RN-283 | Os códigos em aberto e o link de continuar ou desistir mandados ao endereço antigo deixam de valer. |
 | RN-284 | A senha, as sessões e os anúncios da conta não mudam. |
+| RN-290 | Na edição entram os anúncios no ar na hora, na ordem do caderno; na da cidade, as seções na ordem do caderno, até 8 anúncios de cada uma. |
+| RN-291 | A edição tem número e semana: de domingo, 0h, a sábado, 23h59, na hora de Brasília; a nº 1 é a semana de 8/11/2026. |
+| RN-292 | Cada imagem leva até 6 anúncios (grupos) ou 8 (status); com mais, a edição sai em partes divididas por igual. No máximo 60 anúncios por edição, também no A4. |
+| RN-293 | De cada anúncio, a edição mostra só o que a página pública mostra: título, começo do texto, preço e o último preço anterior maior que o atual, riscado. |
+| RN-294 | O QR Code e o link da edição levam ao caderno da cidade, ou ao da seção. |
+| RN-295 | Sem anúncio no ar, a página da edição diz isso e chama para anunciar, sem imagem e sem A4; seção que não existe dá "não encontrado". |
+| RN-296 | A edição não fica guardada: é montada na hora, com o que está no ar. |
+| RN-297 | Na imagem da edição, o espaço sem anúncio vira "Anuncie aqui", com o preço para anunciar. |
 
 ## Requisitos não funcionais
 
