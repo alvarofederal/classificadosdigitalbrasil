@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { DOMINIO_DO_SITE, DOMINIOS_ANTIGOS } from "./src/infrastructure/endereco-do-site"
 
 const CSP = [
   "default-src 'self'",
@@ -16,6 +17,16 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // RNF-07, ADR-30: o endereço antigo leva ao atual, com o mesmo caminho. /api fica de fora: o aviso
+  // de um pagamento criado com o endereço antigo é um POST, e o gateway não segue redirecionamento.
+  async redirects() {
+    return DOMINIOS_ANTIGOS.map((antigo) => ({
+      source: "/:caminho((?!api/).*)",
+      has: [{ type: "host" as const, value: antigo }],
+      destination: `https://${DOMINIO_DO_SITE}/:caminho`,
+      permanent: true,
+    }))
+  },
   async headers() {
     return [
       {

@@ -79,7 +79,7 @@ As ideias abaixo são as da resposta de 2026-11-10 sobre novidades e usuários d
 
 ## Prioridade 6 · Edição da semana e indicação
 
-- [ ] **6.1** Edição da semana: cada cidade ganha número e data de edição; a página sai como imagem para grupo e status do WhatsApp e como A4 com QR Code para imprimir. *2026-11-30: feita na feature 028 (`features/028-edicao-da-semana`), da cidade e de cada seção, a pedido do Álvaro; falta publicar.*
+- [x] **6.1** Edição da semana: cada cidade ganha número e data de edição; a página sai como imagem para grupo e status do WhatsApp e como A4 com QR Code para imprimir. *2026-11-30: feita na feature 028 (`features/028-edicao-da-semana`), da cidade e de cada seção, a pedido do Álvaro; publicada no mesmo dia.*
 - [ ] **6.2** (Álvaro) Circular a edição uma vez por semana nos grupos de compra e venda, com o OK do administrador, e impressa em padaria, igreja e condomínio. Depende do 6.1.
 - [ ] **6.3** Indique e ganhe dias: quem chega pelo "Anuncie você também" do rodapé de um anúncio e publica dá 7 dias ao dono daquele anúncio. Falta registrar de quem veio a indicação e a regra dos dias. *2026-11-14: entra na feature 015 (convites de cortesia), como a pergunta 6.* *2026-11-15: o prêmio passa a ser um anúncio de 7 dias no banco de quem convidou, e não dias somados.*
 

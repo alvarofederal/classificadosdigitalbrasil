@@ -94,13 +94,15 @@ import {
   PrismaPagamentoRepository,
   PrismaPlanoRepository,
 } from "./prisma/repositorios-pagamento"
+import { dominioDeProducao } from "./endereco-do-site"
 import { DepoisDaResposta } from "./segundo-plano"
 import { HmacAnonimizadorDeVisitante, PrismaVisitasQuery, PrismaVisitasRepository } from "./visitas"
 import { BcryptHashDeSenha, CloudinaryFotoStorage, GeradorDeCodigoAleatorio, RelogioDoSistema, TokenDeSessaoAleatorio } from "./servicos"
 
-/** Endereço público para o aviso do gateway (webhook): o domínio de produção informado pela Vercel. */
+/** Endereço público para o aviso do gateway (webhook): o domínio de produção informado pela Vercel, nunca um antigo (ADR-30). */
 function urlDoSiteNoServidor(): string | null {
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  const deProducao = dominioDeProducao(process.env.VERCEL_PROJECT_PRODUCTION_URL)
+  if (deProducao) return `https://${deProducao}`
   const configurada = process.env.NEXT_PUBLIC_URL?.trim()
   return configurada && !configurada.includes("localhost") ? configurada.replace(/\/$/, "") : null
 }
