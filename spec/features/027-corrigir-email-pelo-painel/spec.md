@@ -40,5 +40,5 @@
 - [x] T-320 Caso de uso, com testes (RF-280, RF-281, RN-281 a RN-284) *(`tests/unit/corrigir-email-pelo-painel.test.ts`, 6 testes)*
 - [x] T-321 Ação e botão em Painel → Usuários (RF-280, RN-280)
 - [x] T-322 Testes, typecheck, build e conferência num banco local *(2026-11-30: 411 testes, typecheck e `next build`. No `next dev` com o MariaDB local e uma sessão de administrador criada direto no banco (sem senha), em Painel → Usuários, na conta de teste "Joana Teste Local": "Corrigir e-mail" abriu o campo com o e-mail atual; o e-mail de outra conta foi recusado com "Já existe uma conta com este e-mail."; um endereço livre foi gravado e apareceu na lista; o "esqueci a senha" com o endereço novo mandou o código (a carta saiu no terminal). Conta de teste devolvida como estava)*
-- [ ] T-323 Publicar com o OK do Álvaro e conferir no ar
+- [x] T-323 Publicar com o OK do Álvaro e conferir no ar *(2026-11-30, por volta das 14h46, commit `9ab2228`. Deploy pronto, sem migration a aplicar. No ar, capa, Brasília e "esqueci a senha" com 200; Painel → Usuários levando ao Entrar (307); a rodada diária sem o segredo com 401. O botão em Painel → Usuários só aparece com o login do Álvaro)*
 - [ ] T-324 Com o Álvaro, corrigir o e-mail da conta dele no ar e conferir o "esqueci a senha"
