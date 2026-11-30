@@ -1,7 +1,7 @@
-// RNF-07 e ADR-30: o site tem um endereço só; o antigo leva ao atual.
+// RNF-07 e ADR-30: o site tem um endereço só; o antigo não fica no projeto nem vai para os links.
 import { afterEach, describe, expect, it, vi } from "vitest"
 import nextConfig from "../../next.config"
-import { DOMINIO_DO_SITE, DOMINIOS_ANTIGOS, dominioDeProducao } from "@/infrastructure/endereco-do-site"
+import { DOMINIO_DO_SITE, dominioDeProducao } from "@/infrastructure/endereco-do-site"
 import { urlDoSite } from "@/lib/site"
 
 describe("Endereço do site (RNF-07, ADR-30)", () => {
@@ -27,18 +27,7 @@ describe("Endereço do site (RNF-07, ADR-30)", () => {
     expect(urlDoSite()).toBe(`https://${DOMINIO_DO_SITE}`)
   })
 
-  it("o endereço antigo redireciona ao atual com o mesmo caminho, menos /api", async () => {
-    const regras = await nextConfig.redirects!()
-    expect(regras).toHaveLength(DOMINIOS_ANTIGOS.length)
-    for (const [i, antigo] of DOMINIOS_ANTIGOS.entries()) {
-      expect(regras[i]).toMatchObject({
-        source: "/:caminho((?!api/).*)",
-        has: [{ type: "host", value: antigo }],
-        destination: `https://${DOMINIO_DO_SITE}/:caminho`,
-        permanent: true,
-      })
-    }
-    expect(new RegExp("^/((?!api/).*)$").test("/api/pagamentos/aviso")).toBe(false)
-    expect(new RegExp("^/((?!api/).*)$").test("/df/brasilia/edicao")).toBe(true)
+  it("o site não redireciona o endereço antigo: ele não fica no projeto", () => {
+    expect(nextConfig.redirects).toBeUndefined()
   })
 })

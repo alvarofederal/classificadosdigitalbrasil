@@ -387,4 +387,4 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RNF-04 | Cabeçalhos de segurança (CSP, X-Frame-Options, nosniff). |
 | RNF-05 | Termos de uso e privacidade publicados em `/termos`. |
 | RNF-06 | As funções do site rodam na mesma região do banco (São Paulo, `gru1`), para cada consulta não atravessar o continente (ADR-19). |
-| RNF-07 | O site tem um endereço só. Links, QR Codes, canonical, mapa do site, e-mails e aviso do gateway usam o atual (`classificadosdigitaisbrasil.vercel.app`); o endereço antigo leva ao atual com o mesmo caminho (308), menos `/api` (ADR-30). |
+| RNF-07 | O site tem um endereço só, `classificadosdigitaisbrasil.vercel.app`: links, QR Codes, canonical, mapa do site, e-mails e aviso do gateway usam ele. O endereço antigo não fica no projeto da Vercel nem vai para os links (ADR-30). |

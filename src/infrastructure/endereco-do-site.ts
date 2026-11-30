@@ -3,7 +3,7 @@
 /** Endereço atual do site: links, QR Codes, canonical, mapa do site e aviso do gateway usam este. */
 export const DOMINIO_DO_SITE = "classificadosdigitaisbrasil.vercel.app"
 
-/** Endereços que o site já teve. Continuam no projeto da Vercel só para levar ao atual, com o mesmo caminho. */
+/** Endereços que o site já teve. Não ficam no projeto da Vercel (decisão do Álvaro, 2026-11-30) e nunca vão para os links. */
 export const DOMINIOS_ANTIGOS: readonly string[] = ["classificadosdigitalbrasil.vercel.app"]
 
 /**
