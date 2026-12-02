@@ -46,5 +46,5 @@
 - [x] T-341 Código: domínio do site, redirecionamentos do `www` e do `.vercel.app`, `/api` fora (RNF-07, RN-300 a RN-303, ADR-31); testes em `tests/unit/endereco-do-site.test.ts`
 - [x] T-342 Testes, typecheck, build e redirecionamento conferido no `next start` *(2026-12-01: 431 testes, typecheck e `next build`. No `next start`, com o host trocado no cabeçalho: o `.vercel.app` e o `www` dão 308 para o `.com.br` com o mesmo caminho e a mesma busca (`/`, `/df/brasilia/edicao?secao=veiculos`, `/anuncio/ZPC6KM`, `/apiario`). No `.vercel.app`, o POST em `/api/pagamentos/mercadopago` respondeu 200 e o de `/api/visitas` 204, sem redirecionar. O `classificadosdigitalbrasil.vercel.app` não redireciona. O arquivo do Search Console abre no `.com.br`.)*
 - [ ] T-343 Publicar quando o domínio abrir com cadeado e conferir no ar: canonical, `robots.txt`, mapa do site, texto pronto, QR Code, o `.vercel.app` e o `www` levando ao `.com.br`, e `/api` sem redirecionamento
-- [ ] T-344 Trocar o endereço nas notas do cofre: roteiros de vídeo e nota do sistema
+- [x] T-344 Trocar o endereço nas notas do cofre: roteiros de vídeo e nota do sistema *(2026-12-01: o link da bio nos roteiros e o endereço do site na nota do sistema.)*
 - [ ] T-345 (Álvaro) Search Console com a propriedade nova e o mapa do site; link da bio no Instagram; URL do webhook no Mercado Pago
