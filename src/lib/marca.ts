@@ -160,6 +160,20 @@ export function pecaDoArquivo(arquivo: string): PecaDaMarca | null {
   return PECAS_DA_MARCA.find((p) => p.arquivo === arquivo) ?? null
 }
 
+export type FormatoDaMarca = "png" | "svg"
+
+/** RF-316: cada peça sai em PNG e em SVG (vetor), com o mesmo nome: `logo.png` e `logo.svg`. */
+export function pedidoDaMarca(arquivo: string): { peca: PecaDaMarca; formato: FormatoDaMarca } | null {
+  const svg = arquivo.endsWith(".svg")
+  const peca = pecaDoArquivo(svg ? `${arquivo.slice(0, -4)}.png` : arquivo)
+  return peca ? { peca, formato: svg ? "svg" : "png" } : null
+}
+
+/** O nome da peça no formato pedido: `logo.png` ou `logo.svg`. */
+export function arquivoNoFormato(peca: PecaDaMarca, formato: FormatoDaMarca): string {
+  return formato === "png" ? peca.arquivo : `${peca.arquivo.slice(0, -4)}.svg`
+}
+
 /** O que as peças e os textos precisam saber do site, lido na hora (RN-310). */
 export interface DadosDaMarca {
   /** `https://…`, para o QR Code. */

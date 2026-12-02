@@ -242,6 +242,7 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-313 | YouTube: banner e foto do perfil. LinkedIn: capa da página, capa do perfil e postagem. Facebook: capa e postagem. |
 | RF-314 | Capas dos cinco vídeos dos roteiros: em pé (1080 × 1920) e deitadas (1280 × 720). |
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
+| RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
 ## Regras de negócio
 
@@ -403,6 +404,7 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-313 | No banner do YouTube, o texto fica em 1546 × 423, no centro; nas capas do LinkedIn, longe do canto da foto do perfil; na do Facebook, no centro. |
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
+| RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
 
 ## Requisitos não funcionais
 

@@ -3,7 +3,7 @@
 import type { Metadata } from "next"
 import { Faixa } from "@/components/jornal/pecas"
 import { container } from "@/infrastructure/container"
-import { GRUPOS_DA_MARCA, PECAS_DA_MARCA, dadosDaMarca, textosProntos } from "@/lib/marca"
+import { GRUPOS_DA_MARCA, PECAS_DA_MARCA, arquivoNoFormato, dadosDaMarca, textosProntos } from "@/lib/marca"
 import { exigirPerfil } from "@/lib/sessao"
 import { urlDoSite } from "@/lib/site"
 import { type ImagemDaMarca, PecasDaMarca, TextoProntoDaMarca } from "./pecas-da-marca"
@@ -27,6 +27,8 @@ export default async function Divulgacao() {
       largura: p.largura,
       altura: p.altura,
       transparente: p.desenho.tipo === "nome-redondo" || p.desenho.tipo === "sigla-redonda",
+      urlSvg: `/marca/${arquivoNoFormato(p, "svg")}?v=${versao}`,
+      nomeSvg: `classificados-${arquivoNoFormato(p, "svg")}`,
     }))
 
   return (
@@ -36,6 +38,10 @@ export default async function Divulgacao() {
         <p className="max-w-3xl text-sm">
           Logos e imagens do site no tamanho de cada rede, com o endereço <strong>{dados.endereco}</strong> e o preço que está à venda agora (
           {dados.preco} por {dados.dias} dias). Os textos prontos ficam no fim da página.
+        </p>
+        <p className="max-w-3xl text-sm">
+          <strong>Baixar</strong> dá o PNG, para postar. <strong>Vetor</strong> dá o SVG: o desenho não perde qualidade em nenhum tamanho, para gráfica,
+          faixa, adesivo e banner grande.
         </p>
         <nav aria-label="Grupos" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {GRUPOS_DA_MARCA.map((g) => (

@@ -16,6 +16,9 @@ export interface ImagemDaMarca {
   altura: number
   /** Fundo transparente fora do desenho: a prévia mostra o xadrez. */
   transparente: boolean
+  /** A mesma peça em SVG, vetorizada (RF-316). */
+  urlSvg: string
+  nomeSvg: string
 }
 
 function useCompartilharArquivo(): boolean {
@@ -79,9 +82,13 @@ export function PecasDaMarca({ imagens }: { imagens: ImagemDaMarca[] }) {
                   {enviando === imagem.url ? "Preparando…" : "Compartilhar"}
                 </button>
               )}
-              <a href={imagem.url} download={imagem.nome} className="botao botao-vazado botao-pequeno">
+              <a href={imagem.url} download={imagem.nome} className="botao botao-vazado botao-pequeno" title="PNG, para postar">
                 <Download className="size-4" aria-hidden />
                 Baixar
+              </a>
+              <a href={imagem.urlSvg} download={imagem.nomeSvg} className="botao botao-vazado botao-pequeno" title="SVG, vetorizado: não perde qualidade em nenhum tamanho">
+                <Download className="size-4" aria-hidden />
+                Vetor
               </a>
             </div>
           </figure>

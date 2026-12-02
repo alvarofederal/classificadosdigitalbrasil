@@ -16,6 +16,7 @@
 | RF-313 | YouTube: banner do canal e foto do perfil. LinkedIn: capa da página, capa do perfil pessoal e postagem. Facebook: capa e postagem. |
 | RF-314 | Capas dos cinco vídeos dos roteiros: em pé, para Reels e stories (1080 × 1920), e deitadas, para miniatura do YouTube (1280 × 720). |
 | RF-315 | Textos prontos para copiar: bio do Instagram, legenda da primeira postagem, descrição do canal do YouTube e "Sobre" do LinkedIn e do Facebook. |
+| RF-316 | Cada peça também sai em SVG, vetorizada, para gráfica, faixa, adesivo e banner grande: botão "Vetor" ao lado do "Baixar". *(Pedido do Álvaro no mesmo dia: "melhora a imagem, para ficar vetorizada".)* |
 
 | ID | Regra |
 |---|---|
@@ -25,6 +26,7 @@
 | RN-313 | No banner do YouTube, o texto fica dentro da área que aparece em todos os aparelhos (1546 × 423, no centro). Nas capas do LinkedIn, o texto fica longe do canto de baixo à esquerda, que a foto do perfil cobre. Na do Facebook, fica no centro, que o celular não corta. |
 | RN-314 | As imagens ficam num endereço público, `/marca/<arquivo>.png`, guardadas em cache por 1 hora. Um arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres, o limite da rede. |
+| RN-316 | No SVG, as letras viram desenho (não dependem de fonte instalada) e o QR Code também é vetor. O SVG fica em `/marca/<arquivo>.svg`, com o mesmo nome do PNG. Sem a fonte do Google, o SVG responde "indisponível" em vez de sair sem letras. |
 
 **Tamanhos.**
 
@@ -58,6 +60,7 @@
 - **Endereço público com cache (ADR-32).** As peças não têm nada de ninguém. No endereço público, a imagem abre direto no navegador ou no celular, e o cache da Vercel poupa o servidor.
 - **Página (`app/painel/divulgacao`).** O `proxy.ts` e o layout do Painel já exigem o administrador (ADR-04). A prévia de cada imagem guarda a proporção dela. Os botões são os do kit: baixar, e compartilhar onde o aparelho aceita arquivo.
 - **Menu.** Entra "Divulgação" no Painel, depois de "Configurações".
+- **SVG (RF-316).** O `next/og` só entrega PNG. O motor que ele usa por dentro, o Satori, desenha em SVG, mas o `next/og` não o oferece. Por isso o `satori` entra como dependência, fixo na 0.63.2 (de 20/10/2026), e desenha as mesmas peças em SVG. O QR Code vai como SVG dentro do SVG.
 - **Sem mudança no banco.**
 
 ## Tarefas
@@ -68,4 +71,5 @@
 - [x] T-353 Desenhos: banner do YouTube, capas do LinkedIn e do Facebook e postagem deitada (RF-313, RN-313)
 - [x] T-354 Página Painel → Divulgação e item no menu (RF-310, RF-315)
 - [x] T-355 Testes, typecheck, build e conferência no navegador: cada imagem aberta e olhada, no computador e no celular *(2026-12-01: 440 testes, typecheck e `next build`. No `next dev` com o banco local: as 38 imagens carregam, `/marca/nao-existe.png` dá 404, e a página sem login leva ao "entrar". Achados e corrigidos na conferência: a moldura da sigla quadrada encolhia, o título da 1ª postagem saía da página e as postagens 2 e 3 punham a tarja ao lado dos passos (ver ADR-32). No celular (375 px), sem rolagem para o lado. O endereço nas imagens locais é `localhost:3000`; no ar, o do site.)*
-- [ ] T-356 Publicar com o OK do Álvaro e conferir no ar
+- [x] T-357 SVG de cada peça e botão "Vetor" (RF-316, RN-316) *(2026-12-01: as 38 peças respondem em SVG, com as letras em desenho e sem `<text>`, e com o QR em vetor. Conferidas lado a lado no navegador; `nao-existe.svg` dá 404. 441 testes.)*
+- [ ] T-356 Publicar com o OK do Álvaro e conferir no ar *(OK dado em 2026-12-01: "Pode publicar junto", com o domínio próprio)*

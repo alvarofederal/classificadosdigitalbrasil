@@ -1,7 +1,17 @@
-// Feature 030: peças da marca para divulgação (RF-310 a RF-315; RN-310, RN-312, RN-314, RN-315).
+// Feature 030: peças da marca para divulgação (RF-310 a RF-316; RN-310, RN-312, RN-314, RN-315).
 import { describe, expect, it } from "vitest"
 import type { Plano } from "@/domain/plano/plano"
-import { DESTAQUES, GRUPOS_DA_MARCA, PECAS_DA_MARCA, VIDEOS_DOS_ROTEIROS, dadosDaMarca, pecaDoArquivo, textosProntos } from "@/lib/marca"
+import {
+  DESTAQUES,
+  GRUPOS_DA_MARCA,
+  PECAS_DA_MARCA,
+  VIDEOS_DOS_ROTEIROS,
+  arquivoNoFormato,
+  dadosDaMarca,
+  pecaDoArquivo,
+  pedidoDaMarca,
+  textosProntos,
+} from "@/lib/marca"
 
 const SITE = "https://classificadosdigitaisbr.com.br"
 const PLANOS = [{ codigo: "SIMPLES", precos: { 7: 100, 15: 200 } }, { codigo: "FOTOS", precos: { 7: 1000 } }] as unknown as Plano[]
@@ -71,6 +81,18 @@ describe("Peças da marca (feature 030)", () => {
     expect(pecaDoArquivo("nao-existe.png")).toBeNull()
     expect(pecaDoArquivo("logo")).toBeNull()
     expect(pecaDoArquivo("../logo.png")).toBeNull()
+  })
+
+  it("RF-316: cada peça também sai em SVG (vetor), com o mesmo nome", () => {
+    expect(pedidoDaMarca("logo.svg")).toEqual({ peca: pecaDoArquivo("logo.png"), formato: "svg" })
+    expect(pedidoDaMarca("logo.png")).toEqual({ peca: pecaDoArquivo("logo.png"), formato: "png" })
+    for (const p of PECAS_DA_MARCA) {
+      expect(pedidoDaMarca(arquivoNoFormato(p, "svg"))?.peca).toBe(p)
+      expect(arquivoNoFormato(p, "png")).toBe(p.arquivo)
+    }
+    expect(arquivoNoFormato(pecaDoArquivo("sigla-redonda-negativo.png")!, "svg")).toBe("sigla-redonda-negativo.svg")
+    expect(pedidoDaMarca("nao-existe.svg")).toBeNull()
+    expect(pedidoDaMarca("logo.jpg")).toBeNull()
   })
 
   it("RN-310: o endereço e o menor preço à venda vêm do site e dos planos", () => {
