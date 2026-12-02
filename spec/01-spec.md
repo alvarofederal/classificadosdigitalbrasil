@@ -232,6 +232,17 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 |---|---|
 | RF-300 | O site abre em `classificadosdigitaisbr.com.br`, com cadeado (HTTPS). |
 
+### Peças da marca (feature 030)
+
+| ID | Requisito |
+|---|---|
+| RF-310 | Painel → Divulgação, só para o administrador, reúne as peças da marca para baixar e os textos prontos para as redes. |
+| RF-311 | Logos: o nome (CLASSIFICADOS em cima, DIGITAIS DO BRASIL embaixo, de ponta a ponta) na horizontal, quadrado e redondo, e a sigla CDB quadrada e redonda, cada um também em negativo. |
+| RF-312 | Instagram: foto do perfil, três postagens do feed (apresentação, como anunciar, para quem procura), story e quatro capas de destaque. |
+| RF-313 | YouTube: banner e foto do perfil. LinkedIn: capa da página, capa do perfil e postagem. Facebook: capa e postagem. |
+| RF-314 | Capas dos cinco vídeos dos roteiros: em pé (1080 × 1920) e deitadas (1280 × 720). |
+| RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -386,6 +397,12 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-301 | `www.classificadosdigitaisbr.com.br` e `classificadosdigitaisbrasil.vercel.app` levam ao domínio do site, com o mesmo caminho e a mesma busca (308). |
 | RN-302 | `/api` não é redirecionado: o aviso do gateway é um POST, e o gateway não segue redirecionamento. |
 | RN-303 | `classificadosdigitalbrasil.vercel.app` continua fora do projeto (decisão de 30/11). |
+| RN-310 | Toda peça e todo texto da marca usam o endereço do site e o menor preço à venda, lido na hora. |
+| RN-311 | As peças da marca seguem o design system (papel branco, tinta preta, Anton, Oswald e PT Serif), com textos objetivos, sem slogan. |
+| RN-312 | O logo e a sigla redondos têm fundo transparente fora do círculo; as fotos de perfil são quadradas, com o desenho dentro do círculo que a rede recorta. |
+| RN-313 | No banner do YouTube, o texto fica em 1546 × 423, no centro; nas capas do LinkedIn, longe do canto da foto do perfil; na do Facebook, no centro. |
+| RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
+| RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 
 ## Requisitos não funcionais
 

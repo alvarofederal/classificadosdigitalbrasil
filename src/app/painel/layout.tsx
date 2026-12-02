@@ -16,6 +16,8 @@ const ITENS = [
   { href: "/painel/planos", rotulo: "Planos" },
   { href: "/painel/categorias", rotulo: "Categorias" },
   { href: "/painel/configuracoes", rotulo: "Configurações" },
+  // Feature 030 (RF-310): logos e imagens para as redes.
+  { href: "/painel/divulgacao", rotulo: "Divulgação" },
 ]
 
 export default async function LayoutDoPainel({ children }: { children: React.ReactNode }) {

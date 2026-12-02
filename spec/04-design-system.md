@@ -39,5 +39,6 @@ As variáveis das fontes do `next/font` ficam em `<html>` (não no `<body>`): é
 - **Colunas** (`.colunas-jornal`): os quadrados descem em colunas com fio entre elas (1 no celular, até 4 no computador).
 - **Caixa do anúncio** (`components/jornal/caixa-anuncio.tsx`): moldura, título, texto, preço, estrelas e o rodapé com ícone de conversa, código e ícone de álbum. É a mesma peça no caderno, na prévia do editor e na página do anúncio.
 - **Campos e botões**: cantos retos, fio preto, foco com contorno preto.
+- **Peças da marca** (`app/marca/desenhos.tsx`, feature 030): o nome de ponta a ponta (CLASSIFICADOS na Anton e DIGITAIS DO BRASIL na Oswald seminegrito, 0,2 do tamanho, espalhado na largura), a sigla CDB, o círculo com fio duplo, a moldura dupla, a tarja e a linha fina. Normal (tinta no papel) e negativo (papel na tinta).
 - **Modal**: borda dupla de tinta com sombra deslocada, como um recorte.
 - **E-mail** (`infrastructure/email/modelo.ts`): a mesma página branca e tinta preta, com fio grosso, manchete e fio duplo. Fontes da web não carregam em e-mail; valem as parecidas que todo programa tem (Impact na manchete, Arial Narrow nos rótulos, Georgia no texto). A mensagem de quem escreveu vem numa caixa de fio simples e o botão é uma tarja preta.
