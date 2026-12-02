@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { redirecionamentosParaODominio } from "./src/infrastructure/endereco-do-site"
 
 const CSP = [
   "default-src 'self'",
@@ -16,6 +17,10 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // RN-301 e RN-302 (ADR-31): o www e o .vercel.app levam ao domínio do site, menos /api.
+  async redirects() {
+    return redirecionamentosParaODominio()
+  },
   async headers() {
     return [
       {

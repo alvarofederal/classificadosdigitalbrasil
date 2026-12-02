@@ -9,7 +9,7 @@ export const NOME_DO_SITE = "Classificados Digitais do Brasil"
  * Endereço público do site: link curto, QR do cartaz, prévia nas redes e aviso do gateway dependem dele.
  * Na Vercel vale o domínio de produção que a própria Vercel informa (passa a ser o domínio próprio quando houver);
  * NEXT_PUBLIC_URL só fora da Vercel. Assim uma variável copiada de outro projeto não manda links para lá.
- * Se a Vercel informar um endereço antigo do site, vale o atual (ADR-30).
+ * Se a Vercel informar outro endereço do site (o www, o .vercel.app ou um antigo), vale o do site (ADR-30, ADR-31).
  */
 export function urlDoSite(): string {
   const deProducao = dominioDeProducao(process.env.VERCEL_PROJECT_PRODUCTION_URL)

@@ -226,6 +226,12 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-292 | A edição sai da cidade inteira ou de uma seção só, escolhida na página. |
 | RF-293 | A página traz o texto pronto da edição, para copiar ou mandar pelo WhatsApp. |
 
+### Domínio próprio (feature 029)
+
+| ID | Requisito |
+|---|---|
+| RF-300 | O site abre em `classificadosdigitaisbr.com.br`, com cadeado (HTTPS). |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -376,6 +382,10 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-295 | Sem anúncio no ar, a página da edição diz isso e chama para anunciar, sem imagem e sem A4; seção que não existe dá "não encontrado". |
 | RN-296 | A edição não fica guardada: é montada na hora, com o que está no ar. |
 | RN-297 | Na imagem da edição, o espaço sem anúncio vira "Anuncie aqui", com o preço para anunciar. |
+| RN-300 | Links, QR Codes, canonical, mapa do site, texto pronto, imagens de divulgação, cartaz, Edição da semana, e-mails e aviso do gateway usam `classificadosdigitaisbr.com.br`. |
+| RN-301 | `www.classificadosdigitaisbr.com.br` e `classificadosdigitaisbrasil.vercel.app` levam ao domínio do site, com o mesmo caminho e a mesma busca (308). |
+| RN-302 | `/api` não é redirecionado: o aviso do gateway é um POST, e o gateway não segue redirecionamento. |
+| RN-303 | `classificadosdigitalbrasil.vercel.app` continua fora do projeto (decisão de 30/11). |
 
 ## Requisitos não funcionais
 
@@ -387,4 +397,4 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RNF-04 | Cabeçalhos de segurança (CSP, X-Frame-Options, nosniff). |
 | RNF-05 | Termos de uso e privacidade publicados em `/termos`. |
 | RNF-06 | As funções do site rodam na mesma região do banco (São Paulo, `gru1`), para cada consulta não atravessar o continente (ADR-19). |
-| RNF-07 | O site tem um endereço só, `classificadosdigitaisbrasil.vercel.app`: links, QR Codes, canonical, mapa do site, e-mails e aviso do gateway usam ele. O endereço antigo não fica no projeto da Vercel nem vai para os links (ADR-30). |
+| RNF-07 | O site tem um endereço só, o domínio próprio `classificadosdigitaisbr.com.br`: links, QR Codes, canonical, mapa do site, e-mails e aviso do gateway usam ele. O `www` e o `classificadosdigitaisbrasil.vercel.app` levam a ele; o `classificadosdigitalbrasil.vercel.app` não fica no projeto da Vercel (ADR-30, ADR-31). |

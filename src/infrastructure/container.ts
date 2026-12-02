@@ -99,7 +99,7 @@ import { DepoisDaResposta } from "./segundo-plano"
 import { HmacAnonimizadorDeVisitante, PrismaVisitasQuery, PrismaVisitasRepository } from "./visitas"
 import { BcryptHashDeSenha, CloudinaryFotoStorage, GeradorDeCodigoAleatorio, RelogioDoSistema, TokenDeSessaoAleatorio } from "./servicos"
 
-/** Endereço público para o aviso do gateway (webhook): o domínio de produção informado pela Vercel, nunca um antigo (ADR-30). */
+/** Endereço público para o aviso do gateway (webhook): o domínio do site, mesmo se a Vercel informar outro endereço dele (ADR-30, ADR-31). */
 function urlDoSiteNoServidor(): string | null {
   const deProducao = dominioDeProducao(process.env.VERCEL_PROJECT_PRODUCTION_URL)
   if (deProducao) return `https://${deProducao}`
