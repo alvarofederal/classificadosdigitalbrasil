@@ -51,7 +51,7 @@ A memória do projeto é esta pasta, não a conversa (Art. 7 da constituição).
 | `features/016-codigo-por-email` | Código de 6 números por e-mail no cadastro, na troca de e-mail e no "esqueci a senha" | No ar desde 2026-11-15 |
 | `features/017-banco-de-dias` | Banco de dias: saldo e extrato, presente de boas-vindas, usar dias para publicar e renovar, tabela proporcional | Etapa 1 no ar desde 2026-11-16; etapa 2 (compra pelo Pix) a fazer |
 | `features/018-vencidos-e-mensagens` | Vencidos guardados por 180 dias em Expirados e mensagens por 90; rodada diária que apaga, e-mail 7 dias antes | No ar desde 2026-11-17 |
-| `features/029-dominio-proprio` | Domínio próprio `classificadosdigitaisbr.com.br`; o `www` e o `.vercel.app` levam a ele | Código pronto em 2026-12-01; publica quando o DNS no Registro.br estiver feito |
+| `features/029-dominio-proprio` | Domínio próprio `classificadosdigitaisbr.com.br`; o `www` e o `.vercel.app` levam a ele | Código pronto em 2026-12-01; publica quando o domínio abrir com cadeado |
 | `features/028-edicao-da-semana` | Edição da semana: os anúncios da cidade ou da seção numa página de jornal, em imagem para grupos, para o status e A4 | Publicada em 2026-11-30, com a correção do endereço do site (T-338) |
 | `features/027-corrigir-email-pelo-painel` | "Corrigir e-mail" em Painel → Usuários, para a conta com o endereço gravado errado | No ar desde 2026-11-30, 14h46 |
 | `features/026-precos-anteriores` | Até 3 preços anteriores riscados, para mostrar que o preço baixou, na página, no caderno, nas imagens e no cartaz | No ar desde 2026-11-30, 11h50 |

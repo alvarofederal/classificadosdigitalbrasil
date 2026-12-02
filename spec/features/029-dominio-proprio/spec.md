@@ -28,8 +28,8 @@
 
 ## Plano
 
-- **Vercel.** O domínio e o `www` entram no projeto (`vercel domains add`). A Vercel pede, para os dois, uma entrada tipo A apontando para `76.76.21.21`.
-- **DNS no Registro.br, feito pelo Álvaro.** O domínio fica nos servidores DNS do próprio Registro.br (`a.auto.dns.br` e `b.auto.dns.br`, com DNSSEC). Basta criar as duas entradas tipo A no editor de zona. Trocar os servidores pelos da Vercel exigiria tirar o DNSSEC, e um passo a mais é uma chance a mais de erro.
+- **Vercel.** O domínio e o `www` entram no projeto (`vercel domains add`). A Vercel pede, para os dois, uma entrada tipo A apontando para `76.76.21.21` ou os servidores DNS dela.
+- **DNS no Registro.br, feito pelo Álvaro.** A Vercel aceita dois caminhos: duas entradas tipo A para `76.76.21.21` nos servidores do Registro.br, ou trocar os servidores DNS pelos dela (`ns1.vercel-dns.com` e `ns2.vercel-dns.com`). O Álvaro escolheu o segundo, e a Vercel passa a responder sozinha pelo domínio e pelo `www`. Na troca, o Registro.br tira o DNSSEC, que os servidores da Vercel não usam, e entrega o domínio aos servidores novos depois de cerca de 2 horas.
 - **Código (ADR-31).** `infrastructure/endereco-do-site.ts` passa a ter três listas: o domínio do site, os endereços que levam a ele (o `www` e o `.vercel.app`) e os antigos. Se a Vercel informar qualquer um deles, vale o do site. Os redirecionamentos moram no `next.config.ts`, pela condição de host, como na primeira versão do ADR-30: ficam no repositório e têm teste.
 - **Ordem.** Publicar só depois que o domínio abrir com cadeado. Com o domínio no projeto, a Vercel pode passar a informar o `.com.br` como endereço de produção no deploy seguinte, e o código já usa o `.com.br`. Antes de o DNS funcionar, os links levariam a um endereço que não abre.
 - **Sem mudança no banco.**
@@ -42,7 +42,7 @@
 ## Tarefas
 
 - [x] T-339 Pôr `classificadosdigitaisbr.com.br` e `www.classificadosdigitaisbr.com.br` no projeto da Vercel *(2026-12-01, por volta das 21h15, `vercel domains add`, com o OK do Álvaro no pedido. A Vercel pede uma entrada A para `76.76.21.21` em cada um. Nessa hora o Registro.br mostrava o domínio "aguardando ativação", registrado às 21h13.)*
-- [ ] T-340 (Álvaro) No Registro.br, com o domínio ativado, criar as duas entradas tipo A no editor de zona: o domínio (nome em branco) e `www`, as duas com `76.76.21.21`
+- [x] T-340 (Álvaro) DNS no Registro.br *(2026-12-01, por volta das 21h25. Ele trocou os servidores DNS pelos da Vercel, `ns1.vercel-dns.com` e `ns2.vercel-dns.com`, em vez de criar as entradas A. O Registro.br mostrou o domínio ativo, tirou o DNSSEC e avisou que a troca sai em cerca de 2 horas. Os servidores da Vercel já respondiam pelo domínio e pelo `www`.)*
 - [x] T-341 Código: domínio do site, redirecionamentos do `www` e do `.vercel.app`, `/api` fora (RNF-07, RN-300 a RN-303, ADR-31); testes em `tests/unit/endereco-do-site.test.ts`
 - [x] T-342 Testes, typecheck, build e redirecionamento conferido no `next start` *(2026-12-01: 431 testes, typecheck e `next build`. No `next start`, com o host trocado no cabeçalho: o `.vercel.app` e o `www` dão 308 para o `.com.br` com o mesmo caminho e a mesma busca (`/`, `/df/brasilia/edicao?secao=veiculos`, `/anuncio/ZPC6KM`, `/apiario`). No `.vercel.app`, o POST em `/api/pagamentos/mercadopago` respondeu 200 e o de `/api/visitas` 204, sem redirecionar. O `classificadosdigitalbrasil.vercel.app` não redireciona. O arquivo do Search Console abre no `.com.br`.)*
 - [ ] T-343 Publicar quando o domínio abrir com cadeado e conferir no ar: canonical, `robots.txt`, mapa do site, texto pronto, QR Code, o `.vercel.app` e o `www` levando ao `.com.br`, e `/api` sem redirecionamento
