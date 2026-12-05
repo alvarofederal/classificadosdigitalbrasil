@@ -3,7 +3,18 @@
 
 import type { CSSProperties, ReactElement, ReactNode } from "react"
 import { letrasDaLinha } from "@/lib/cabecalho"
-import { type DadosDaMarca, type PecaDaMarca, type QualPostagem, VIDEOS_DOS_ROTEIROS } from "@/lib/marca"
+import {
+  CARROSSEIS,
+  type DadosDaMarca,
+  type PecaDaMarca,
+  type QualCarrossel,
+  type QualPostagem,
+  SECOES_DIVULGADAS,
+  VIDEOS_DOS_ROTEIROS,
+  cadernoDaSecao,
+  cadernoDeBrasilia,
+  paginasDoCarrossel,
+} from "@/lib/marca"
 
 const TINTA = "#111111"
 const PAPEL = "#ffffff"
@@ -30,7 +41,7 @@ const SERIF = "PT Serif"
 
 /** As letras que as peças usam, para pedir ao Google só o que precisa (como o kit e a Edição). */
 export const LETRAS_DA_MARCA =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÁÂÃÀÇÉÊÍÓÔÕÚáâãàçéêíóôõú .,:;!?()/-–+$%ºª·×'\"@#&"
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÁÂÃÀÇÉÊÍÓÔÕÚáâãàçéêíóôõú .,:;!?()/-–+$%ºª·×'\"@#&»"
 
 /** O nome com CLASSIFICADOS no tamanho pedido e DIGITAIS DO BRASIL de ponta a ponta embaixo (RN-232). */
 function Nome({ largura, cores }: { largura: number; cores: Cores }) {
@@ -491,9 +502,300 @@ function CapaDoVideo({ video, deitada, d }: { video: number; deitada: boolean; d
   )
 }
 
-/** Precisa do QR Code do site (RN-310). */
-export function levaQr(peca: PecaDaMarca): boolean {
-  return ["postagem", "story", "postagem-deitada"].includes(peca.desenho.tipo)
+// ——— Feature 031: seções, índice, carrosséis e impressos ———
+
+function Chamada({ texto, tamanho, centro = false, estilo }: { texto: string; tamanho: number; centro?: boolean; estilo?: CSSProperties }) {
+  return (
+    <div style={{ display: "flex", fontFamily: ANTON, fontSize: tamanho, lineHeight: 1.12, textAlign: centro ? "center" : "left", ...estilo }}>{texto.toUpperCase()}</div>
+  )
+}
+
+function Paragrafo({ texto, tamanho, centro = false }: { texto: string; tamanho: number; centro?: boolean }) {
+  return <div style={{ display: "flex", fontSize: tamanho, lineHeight: 1.35, textAlign: centro ? "center" : "left" }}>{texto}</div>
+}
+
+/** Caixa de fio duplo com linhas de rótulo, como o aviso da 3ª postagem. */
+function Selo({ linhas, tamanho }: { linhas: string[]; tamanho: number }) {
+  return (
+    <div style={{ display: "flex", border: `${Math.round(tamanho / 10)}px solid ${TINTA}`, padding: tamanho * 0.22 }}>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, border: `2px solid ${TINTA}`, padding: `${tamanho * 0.4}px ${tamanho * 0.6}px`, gap: tamanho * 0.2 }}>
+        {linhas.map((l) => (
+          <div key={l} style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: tamanho, letterSpacing: tamanho * 0.05, lineHeight: 1.15 }}>
+            {l.toUpperCase()}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function PecaDaSecao({ slug, emPe, d, qr }: { slug: string; emPe: boolean; d: DadosDaMarca; qr: string | null }) {
+  const secao = SECOES_DIVULGADAS.find((s) => s.slug === slug) ?? SECOES_DIVULGADAS[0]
+  const selo = [`Anúncio a partir de ${d.preco} por ${d.dias} dias`, "Pago por Pix · sem taxa sobre a venda"]
+  if (emPe) {
+    return (
+      <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "190px 70px 210px" }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <Cabecalho largura={860} d={d} esquerda="BRASÍLIA · DF" />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <Tarja texto={secao.nome} tamanho={44} />
+          <Chamada texto={secao.chamada} tamanho={126} centro />
+          <Paragrafo texto={secao.texto} tamanho={42} centro />
+        </div>
+        <Selo linhas={selo} tamanho={34} />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+          <Qr qr={qr} lado={270} />
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 32, letterSpacing: 3 }}>{`CADERNO DE ${secao.curto.toUpperCase()} EM BRASÍLIA`}</div>
+          <Endereco d={d} tamanho={54} />
+        </div>
+      </Pagina>
+    )
+  }
+  return (
+    <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "54px 60px 50px" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <Cabecalho largura={900} d={d} esquerda="BRASÍLIA · DF" />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "space-around" }}>
+        <Tarja texto={secao.nome} tamanho={44} />
+        <Chamada texto={secao.chamada} tamanho={108} />
+        <Paragrafo texto={secao.texto} tamanho={38} />
+        <Selo linhas={selo} tamanho={32} />
+      </div>
+      <Rodape d={d} qr={qr} tamanho={36} chamada={`Caderno de ${secao.curto} em Brasília`} />
+    </Pagina>
+  )
+}
+
+function Indice({ d, qr }: { d: DadosDaMarca; qr: string | null }) {
+  const nomes = d.secoes.map((s) => s.nome.toUpperCase())
+  const metade = Math.ceil(nomes.length / 2)
+  const coluna = (lista: string[]) => (
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 10 }}>
+      {lista.map((n) => (
+        <div key={n} style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 29, letterSpacing: 1, lineHeight: 1.15, borderBottom: `1px solid ${TINTA}`, paddingBottom: 8 }}>
+          {n}
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "54px 60px 50px" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <Cabecalho largura={900} d={d} esquerda="BRASÍLIA · DF" />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "space-around" }}>
+        <Tarja texto={`As ${nomes.length} seções do caderno`} tamanho={48} />
+        <div style={{ display: "flex", gap: 40 }}>
+          {coluna(nomes.slice(0, metade))}
+          {coluna(nomes.slice(metade))}
+        </div>
+        <Paragrafo texto={`Procure de graça. Anuncie a partir de ${d.preco} por ${d.dias} dias, na seção certa, na sua cidade.`} tamanho={32} />
+      </div>
+      <Rodape d={d} qr={qr} tamanho={36} chamada="Caderno de Brasília" />
+    </Pagina>
+  )
+}
+
+function Carrossel({ qual, pagina, d, qr }: { qual: QualCarrossel; pagina: number; d: DadosDaMarca; qr: string | null }) {
+  const c = CARROSSEIS[qual]
+  const total = paginasDoCarrossel(qual)
+  const arraste = (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `6px solid ${TINTA}`, paddingTop: 18 }}>
+      <Endereco d={d} tamanho={34} />
+      <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 34, letterSpacing: 3 }}>{`${pagina}/${total}  ARRASTE »`}</div>
+    </div>
+  )
+  if (pagina === 1) {
+    return (
+      <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "54px 60px 50px" }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <Cabecalho largura={900} d={d} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+          <Chamada texto={c.capa} tamanho={150} />
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 46, letterSpacing: 3 }}>{c.linha.toUpperCase()}</div>
+        </div>
+        {arraste}
+      </Pagina>
+    )
+  }
+  if (pagina < total) {
+    const item = c.itens[pagina - 2]
+    return (
+      <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "54px 60px 50px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `3px solid ${TINTA}`, paddingBottom: 18 }}>
+          <Nome largura={360} cores={NORMAL} />
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 30, letterSpacing: 3 }}>{c.nome.toUpperCase()}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+          <div
+            style={{
+              display: "flex",
+              width: 230,
+              height: 230,
+              borderRadius: "50%",
+              background: TINTA,
+              color: PAPEL,
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: ANTON,
+              fontSize: 150,
+              lineHeight: 1,
+            }}
+          >
+            {String(pagina - 1)}
+          </div>
+          <Chamada texto={item.titulo} tamanho={124} />
+          <Paragrafo texto={item.texto} tamanho={46} />
+        </div>
+        {arraste}
+      </Pagina>
+    )
+  }
+  const fim =
+    qual === "vender"
+      ? { titulo: `Anuncie a partir de ${d.preco}`, texto: "Seu anúncio já vem com imagem para o status, cartaz com QR Code e link curto. Sem taxa sobre a venda." }
+      : { titulo: "Procure na sua cidade", texto: "Os anúncios ficam por cidade e seção, como no jornal. Procurar é de graça e não precisa de cadastro." }
+  return (
+    <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "54px 60px 50px" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <Cabecalho largura={900} d={d} />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+        <Chamada texto={fim.titulo} tamanho={120} />
+        <Paragrafo texto={fim.texto} tamanho={42} />
+      </div>
+      <Rodape d={d} qr={qr} tamanho={40} chamada="Link na bio" />
+    </Pagina>
+  )
+}
+
+/** Tira de destacar do cartaz de mural: o endereço girado, para ler de baixo para cima. */
+function Tira({ d, largura, altura, primeira }: { d: DadosDaMarca; largura: number; altura: number; primeira: boolean }) {
+  const comprimento = altura - 60
+  const grossura = largura - 30
+  return (
+    <div style={{ display: "flex", position: "relative", width: largura, height: altura, borderLeft: primeira ? "none" : `3px dashed ${TINTA}` }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          position: "absolute",
+          width: comprimento,
+          height: grossura,
+          left: (largura - comprimento) / 2,
+          top: (altura - grossura) / 2,
+          transform: "rotate(-90deg)",
+          gap: 6,
+        }}
+      >
+        <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 54, letterSpacing: 1 }}>{d.endereco}</div>
+        <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 38, letterSpacing: 3 }}>{`ANÚNCIO A PARTIR DE ${d.preco}`}</div>
+      </div>
+    </div>
+  )
+}
+
+function CartazMural({ d, qr }: { d: DadosDaMarca; qr: string | null }) {
+  const tiras = 10
+  const larguraUtil = 2480 - 2 * 130
+  return (
+    <Pagina estilo={{ justifyContent: "space-between", alignItems: "stretch", padding: "150px 130px 120px" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <Cabecalho largura={2100} d={d} esquerda="BRASÍLIA · DF" />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+        <Chamada texto="Compre e venda" tamanho={300} />
+        <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 78, letterSpacing: 6 }}>EM BRASÍLIA, POR SEÇÃO, COMO NO JORNAL</div>
+      </div>
+      <div style={{ display: "flex", gap: 60 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <Caixa titulo="Para procurar" texto="Escolha a seção e fale com o anunciante pela página do anúncio. De graça e sem cadastro." tamanho={60} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <Caixa titulo="Para anunciar" texto={`Crie a conta e pague pelo Pix: a partir de ${d.preco} por ${d.dias} dias. Sem taxa sobre a venda.`} tamanho={60} />
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 80 }}>
+        <Qr qr={qr} lado={640} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 80, letterSpacing: 6 }}>APONTE A CÂMERA</div>
+          <Endereco d={d} tamanho={100} />
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 56, letterSpacing: 4 }}>OU LEVE UMA TIRA »</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", borderTop: `4px dashed ${TINTA}` }}>
+        {Array.from({ length: tiras }, (_, i) => (
+          <Tira key={i} d={d} largura={larguraUtil / tiras} altura={760} primeira={i === 0} />
+        ))}
+      </div>
+    </Pagina>
+  )
+}
+
+function Panfleto({ d, qr }: { d: DadosDaMarca; qr: string | null }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 1240, height: 1754, padding: "100px 90px" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <Cabecalho largura={1000} d={d} esquerda="BRASÍLIA · DF" direita="POR SEÇÃO, COMO NO JORNAL" />
+      </div>
+      <Chamada texto="Compre e venda na sua cidade" tamanho={130} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <Paragrafo texto="Procure de graça e sem cadastro." tamanho={46} />
+        <Paragrafo texto={`Anuncie a partir de ${d.preco} por ${d.dias} dias, pago por Pix.`} tamanho={46} />
+        <Paragrafo texto="Sem taxa sobre a venda." tamanho={46} />
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 44, borderTop: `6px solid ${TINTA}`, paddingTop: 36 }}>
+        <Qr qr={qr} lado={380} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", fontFamily: OSWALD, fontWeight: 600, fontSize: 36, letterSpacing: 3 }}>APONTE A CÂMERA</div>
+          <Endereco d={d} tamanho={48} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Panfletos({ d, qr }: { d: DadosDaMarca; qr: string | null }) {
+  const corte = `4px dashed ${TINTA}`
+  const linha = (de: "cima" | "baixo") => (
+    <div style={{ display: "flex", borderTop: de === "baixo" ? corte : "none" }}>
+      <Panfleto d={d} qr={qr} />
+      <div style={{ display: "flex", borderLeft: corte }}>
+        <Panfleto d={d} qr={qr} />
+      </div>
+    </div>
+  )
+  return (
+    <Pagina estilo={{ justifyContent: "flex-start" }}>
+      {linha("cima")}
+      {linha("baixo")}
+    </Pagina>
+  )
+}
+
+/** O endereço do QR Code da peça, ou nada (RN-310, RN-320). */
+export function enderecoDoQr(peca: PecaDaMarca, d: DadosDaMarca): string | null {
+  const desenho = peca.desenho
+  switch (desenho.tipo) {
+    case "postagem":
+    case "story":
+    case "postagem-deitada":
+      return d.url
+    case "secao":
+      return cadernoDaSecao(d, desenho.secao)
+    case "indice":
+    case "cartaz-mural":
+    case "panfletos":
+      return cadernoDeBrasilia(d)
+    case "carrossel":
+      return desenho.pagina === paginasDoCarrossel(desenho.qual) ? cadernoDeBrasilia(d) : null
+    default:
+      return null
+  }
 }
 
 export function desenhar(peca: PecaDaMarca, d: DadosDaMarca, qr: string | null): ReactElement {
@@ -571,5 +873,15 @@ export function desenhar(peca: PecaDaMarca, d: DadosDaMarca, qr: string | null):
       return <PostagemDeitada d={d} qr={qr} />
     case "capa-video":
       return <CapaDoVideo video={desenho.video} deitada={desenho.deitada} d={d} />
+    case "secao":
+      return <PecaDaSecao slug={desenho.secao} emPe={desenho.emPe} d={d} qr={qr} />
+    case "indice":
+      return <Indice d={d} qr={qr} />
+    case "carrossel":
+      return <Carrossel qual={desenho.qual} pagina={desenho.pagina} d={d} qr={qr} />
+    case "cartaz-mural":
+      return <CartazMural d={d} qr={qr} />
+    case "panfletos":
+      return <Panfletos d={d} qr={qr} />
   }
 }

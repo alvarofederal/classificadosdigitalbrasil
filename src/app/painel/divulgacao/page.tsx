@@ -1,9 +1,9 @@
-// APRESENTAÇÃO — Painel → Divulgação: logos, imagens para as redes e textos prontos (feature 030: RF-310 a RF-315).
+// APRESENTAÇÃO — Painel → Divulgação: logos, imagens para as redes e textos prontos (feature 030: RF-310 a RF-316; feature 031).
 
 import type { Metadata } from "next"
 import { Faixa } from "@/components/jornal/pecas"
 import { container } from "@/infrastructure/container"
-import { GRUPOS_DA_MARCA, PECAS_DA_MARCA, arquivoNoFormato, dadosDaMarca, textosProntos } from "@/lib/marca"
+import { GRUPOS_DA_MARCA, TODAS_AS_PECAS, arquivoNoFormato, dadosDaMarca, textosProntos } from "@/lib/marca"
 import { exigirPerfil } from "@/lib/sessao"
 import { urlDoSite } from "@/lib/site"
 import { type ImagemDaMarca, PecasDaMarca, TextoProntoDaMarca } from "./pecas-da-marca"
@@ -20,7 +20,7 @@ export default async function Divulgacao() {
   // Depois de um deploy, o desenho pode mudar: a versão no endereço não deixa o navegador mostrar a imagem antiga do cache.
   const versao = (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7)
   const imagensDo = (grupo: string): ImagemDaMarca[] =>
-    PECAS_DA_MARCA.filter((p) => p.grupo === grupo).map((p) => ({
+    TODAS_AS_PECAS.filter((p) => p.grupo === grupo).map((p) => ({
       url: `/marca/${p.arquivo}?v=${versao}`,
       nome: `classificados-${p.arquivo}`,
       rotulo: p.rotulo,

@@ -5,6 +5,7 @@ import {
   DESTAQUES,
   GRUPOS_DA_MARCA,
   PECAS_DA_MARCA,
+  TODAS_AS_PECAS,
   VIDEOS_DOS_ROTEIROS,
   arquivoNoFormato,
   dadosDaMarca,
@@ -74,7 +75,8 @@ describe("Peças da marca (feature 030)", () => {
       expect(grupos.has(p.grupo)).toBe(true)
       expect(p.arquivo).toMatch(/^[a-z0-9-]+\.png$/)
     }
-    for (const g of GRUPOS_DA_MARCA) expect(PECAS_DA_MARCA.some((p) => p.grupo === g.id)).toBe(true)
+    // Os grupos da feature 031 (seções, carrosséis, impressos) têm as peças em TODAS_AS_PECAS.
+    for (const g of GRUPOS_DA_MARCA) expect(TODAS_AS_PECAS.some((p) => p.grupo === g.id)).toBe(true)
   })
 
   it("RN-314: arquivo fora do catálogo não tem imagem", () => {
@@ -96,7 +98,7 @@ describe("Peças da marca (feature 030)", () => {
   })
 
   it("RN-310: o endereço e o menor preço à venda vêm do site e dos planos", () => {
-    expect(dados).toEqual({ url: SITE, endereco: "classificadosdigitaisbr.com.br", preco: expect.stringMatching(/^R\$\s1,00$/), dias: 7 })
+    expect(dados).toMatchObject({ url: SITE, endereco: "classificadosdigitaisbr.com.br", preco: expect.stringMatching(/^R\$\s1,00$/), dias: 7 })
     // Sem planos (banco fora do ar), as peças saem com o preço de lançamento em vez de quebrar.
     expect(dadosDaMarca(SITE, [])).toMatchObject({ preco: expect.stringMatching(/^R\$\s1,00$/), dias: 7 })
   })
@@ -109,6 +111,9 @@ describe("Peças da marca (feature 030)", () => {
       "legenda-primeira-postagem",
       "descricao-youtube",
       "sobre-linkedin",
+      "legenda-carrossel-vender",
+      "legenda-carrossel-seguranca",
+      "legenda-secoes",
       "apresentacao-facebook",
     ])
     for (const t of textos) {

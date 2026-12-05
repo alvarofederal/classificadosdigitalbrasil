@@ -244,6 +244,17 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
+### Mais peças para as redes (feature 031)
+
+| ID | Requisito |
+|---|---|
+| RF-320 | Postagem (1080 × 1350) e status (1080 × 1920) para seis seções (Veículos, Imóveis, Serviços Profissionais, Empregos e Formação Profissional, Para Sua Casa, Celulares e Tablets), com o QR do caderno da seção em Brasília. |
+| RF-321 | Postagem com o índice das seções do caderno. |
+| RF-322 | Carrossel "5 dicas para vender rápido", com 7 imagens. |
+| RF-323 | Carrossel "Compre com segurança", com 6 imagens. |
+| RF-324 | Para imprimir em A4: cartaz de mural com 10 tiras de destacar e folha com 4 panfletos. |
+| RF-325 | Legendas prontas dos carrosséis e das postagens de seção. |
+
 ## Regras de negócio
 
 | ID | Regra |
@@ -405,6 +416,11 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-320 | O QR e o endereço da peça de seção levam ao caderno da seção em Brasília; se a seção não estiver entre as ativas, ao caderno de Brasília. |
+| RN-321 | O índice mostra as seções ativas, na ordem do caderno, lidas na hora; sem banco, as seções iniciais. |
+| RN-322 | As peças só prometem o que o site faz: não dizem que anunciar é grátis; "sem taxa sobre a venda" vale porque o site não intermedeia a venda. |
+| RN-323 | As peças de imprimir têm margem para a impressora e saem também em SVG. |
+| RN-324 | As peças novas usam o mesmo catálogo, endereço, cache e "não encontrado" da feature 030. |
 
 ## Requisitos não funcionais
 

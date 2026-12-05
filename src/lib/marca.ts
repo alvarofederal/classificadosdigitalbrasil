@@ -1,10 +1,11 @@
-// APRESENTAÇÃO — peças da marca para divulgar nas redes (feature 030: RF-310 a RF-315; RN-310, RN-314, RN-315).
+// APRESENTAÇÃO — peças da marca para divulgar nas redes (feature 030: RF-310 a RF-316; feature 031: RF-320 a RF-325).
 // O catálogo diz o que existe e em que tamanho; os desenhos ficam em `app/marca/desenhos.tsx`.
 
+import { CATEGORIAS_INICIAIS, slugDaCategoria } from "@/domain/categoria/categoria"
 import { type Plano, menorPreco } from "@/domain/plano/plano"
 import { formatarReais } from "./formatadores"
 
-export type GrupoDaMarca = "logos" | "instagram" | "youtube" | "linkedin" | "facebook" | "videos"
+export type GrupoDaMarca = "logos" | "instagram" | "secoes" | "carrosseis" | "youtube" | "linkedin" | "facebook" | "videos" | "impressos"
 
 export const GRUPOS_DA_MARCA: readonly { id: GrupoDaMarca; titulo: string; explicacao: string }[] = [
   {
@@ -17,6 +18,18 @@ export const GRUPOS_DA_MARCA: readonly { id: GrupoDaMarca; titulo: string; expli
     titulo: "Instagram",
     explicacao: "Foto do perfil, as três primeiras postagens do feed, um story e as capas dos destaques. A capa de destaque mostra só o círculo do meio.",
   },
+  {
+    id: "secoes",
+    titulo: "Seções",
+    explicacao:
+      "Uma postagem e uma imagem de status para cada seção que mais gira nos grupos, com o QR do caderno da seção em Brasília, e o índice de todas as seções. Mande a de Veículos no grupo de carros, a de Imóveis no de imóveis.",
+  },
+  {
+    id: "carrosseis",
+    titulo: "Carrosséis",
+    explicacao:
+      "Conteúdo que as pessoas salvam e passam adiante. No Instagram, poste as imagens juntas, na ordem, numa postagem só (carrossel). As legendas estão nos textos prontos.",
+  },
   { id: "youtube", titulo: "YouTube", explicacao: "Banner do canal e foto do perfil. O texto do banner fica no meio, a parte que aparece no celular, na TV e no computador." },
   {
     id: "linkedin",
@@ -28,6 +41,12 @@ export const GRUPOS_DA_MARCA: readonly { id: GrupoDaMarca; titulo: string; expli
     id: "videos",
     titulo: "Capas dos vídeos",
     explicacao: "Uma capa para cada vídeo dos roteiros: em pé para Reels e stories, deitada para a miniatura do YouTube.",
+  },
+  {
+    id: "impressos",
+    titulo: "Para imprimir",
+    explicacao:
+      "Folha A4 para mural de padaria, igreja, condomínio e faculdade. O cartaz tem tiras de destacar com o endereço; a folha de panfletos rende quatro, cortando nas linhas. Para gráfica, use o Vetor.",
   },
 ]
 
@@ -49,6 +68,13 @@ export type Desenho =
   | { tipo: "capa-facebook" }
   | { tipo: "postagem-deitada" }
   | { tipo: "capa-video"; video: number; deitada: boolean }
+  | { tipo: "secao"; secao: string; emPe: boolean }
+  | { tipo: "indice" }
+  | { tipo: "carrossel"; qual: QualCarrossel; pagina: number }
+  | { tipo: "cartaz-mural" }
+  | { tipo: "panfletos" }
+
+export type QualCarrossel = "vender" | "seguranca"
 
 export interface PecaDaMarca {
   /** Nome do arquivo em `/marca/<arquivo>` e no download. */
@@ -70,6 +96,73 @@ export const VIDEOS_DOS_ROTEIROS: readonly { numero: number; titulo: (preco: str
   { numero: 4, titulo: () => "Cartaz com QR Code", linha: "Cole no vidro do carro" },
   { numero: 5, titulo: () => "Edição da semana", linha: "Os classificados da semana em imagem" },
 ]
+
+/** RF-320: as seções que mais giram nos grupos, com a chamada de cada uma (RN-322: só o que o site faz). */
+export const SECOES_DIVULGADAS: readonly { nome: string; curto: string; slug: string; chamada: string; texto: string }[] = [
+  {
+    nome: "Veículos",
+    curto: "Veículos",
+    chamada: "Venda seu carro ou sua moto",
+    texto: "Fotos, preço e contato numa página só. E o cartaz VENDE-SE com QR Code para colar no vidro.",
+  },
+  {
+    nome: "Imóveis",
+    curto: "Imóveis",
+    chamada: "Venda ou alugue seu imóvel",
+    texto: "Casa, apartamento, lote e sala, com fotos e uma página própria para mandar a quem pedir.",
+  },
+  {
+    nome: "Serviços Profissionais",
+    curto: "Serviços",
+    chamada: "Anuncie seu serviço",
+    texto: "Eletricista, diarista, pedreiro, manicure, aulas: quem precisa procura por seção, na sua cidade.",
+  },
+  {
+    nome: "Empregos e Formação Profissional",
+    curto: "Empregos",
+    chamada: "Tem vaga ou curso?",
+    texto: "Anuncie vagas e cursos na seção Empregos, separados por cidade, como no jornal.",
+  },
+  {
+    nome: "Para Sua Casa",
+    curto: "Para Sua Casa",
+    chamada: "Venda o que está parado",
+    texto: "Móveis, eletrodomésticos e utilidades da casa, na seção Para Sua Casa.",
+  },
+  {
+    nome: "Celulares e Tablets",
+    curto: "Celulares",
+    chamada: "Venda seu celular",
+    texto: "Quem se interessa escreve pela página do anúncio. Seu número não aparece.",
+  },
+].map((s) => ({ ...s, slug: slugDaCategoria(s.nome) }))
+
+/** RF-322 e RF-323: o texto de cada imagem dos carrosséis, entre a capa e a chamada final. */
+export const CARROSSEIS: Record<QualCarrossel, { nome: string; capa: string; linha: string; itens: readonly { titulo: string; texto: string }[] }> = {
+  vender: {
+    nome: "Dicas para vender rápido",
+    capa: "5 dicas para vender rápido",
+    linha: "Salve para usar quando for anunciar",
+    itens: [
+      { titulo: "Foto de dia", texto: "Tire as fotos com a luz do dia, de frente, de lado e de perto. Foto escura faz a pessoa passar direto." },
+      { titulo: "Preço no anúncio", texto: "Quem vê o preço já sabe se cabe no bolso. Sem preço, muita gente nem pergunta." },
+      { titulo: "Diga o estado", texto: "Conte o tempo de uso e os defeitos. Quem vem ver já sabe o que vai encontrar, e a venda não cai na hora." },
+      { titulo: "Responda rápido", texto: "Quem procura fala com vários vendedores ao mesmo tempo. Quem responde primeiro sai na frente." },
+      { titulo: "Divulgue", texto: "Mande a imagem do anúncio nos grupos, ponha no status e cole o cartaz com QR Code no vidro." },
+    ],
+  },
+  seguranca: {
+    nome: "Compre com segurança",
+    capa: "Compre com segurança",
+    linha: "4 cuidados antes de fechar negócio",
+    itens: [
+      { titulo: "Veja antes de pagar", texto: "Não pague sinal nem reserva antes de ver o produto. Golpe começa pedindo Pix adiantado." },
+      { titulo: "Lugar movimentado", texto: "Marque o encontro em lugar público, de dia, e vá acompanhado." },
+      { titulo: "Preço bom demais", texto: "Desconfie de preço muito abaixo do normal e de pressa para fechar." },
+      { titulo: "Confira os documentos", texto: "Carro: confira o documento e a placa no Detran. Imóvel: peça a matrícula atualizada no cartório." },
+    ],
+  },
+}
 
 /** As palavras das capas de destaque do Instagram. */
 export const DESTAQUES = ["Anunciar", "Procurar", "Preços", "Edição"] as const
@@ -155,9 +248,41 @@ export const PECAS_DA_MARCA: readonly PecaDaMarca[] = [
   ]),
 ]
 
+/** RF-322 e RF-323: capa, itens e chamada final. */
+export function paginasDoCarrossel(qual: QualCarrossel): number {
+  return CARROSSEIS[qual].itens.length + 2
+}
+
+const A4 = { largura: 2480, altura: 3508 }
+
+/** Feature 031: seções, índice, carrosséis e impressos. */
+const PECAS_DA_031: PecaDaMarca[] = [
+  ...SECOES_DIVULGADAS.flatMap(({ nome, slug }): PecaDaMarca[] => [
+    { arquivo: `secao-${slug}.png`, rotulo: `${nome}: postagem`, grupo: "secoes", largura: 1080, altura: 1350, desenho: { tipo: "secao", secao: slug, emPe: false }, negativo: false },
+    { arquivo: `secao-${slug}-status.png`, rotulo: `${nome}: status`, grupo: "secoes", ...EM_PE, desenho: { tipo: "secao", secao: slug, emPe: true }, negativo: false },
+  ]),
+  { arquivo: "secoes-indice.png", rotulo: "Índice das seções", grupo: "secoes", largura: 1080, altura: 1350, desenho: { tipo: "indice" }, negativo: false },
+  ...(["vender", "seguranca"] as const).flatMap((qual) =>
+    Array.from({ length: paginasDoCarrossel(qual) }, (_, i): PecaDaMarca => ({
+      arquivo: `carrossel-${qual}-${i + 1}.png`,
+      rotulo: `${CARROSSEIS[qual].nome}, ${i + 1} de ${paginasDoCarrossel(qual)}`,
+      grupo: "carrosseis",
+      largura: 1080,
+      altura: 1350,
+      desenho: { tipo: "carrossel", qual, pagina: i + 1 },
+      negativo: false,
+    })),
+  ),
+  { arquivo: "impresso-cartaz-mural.png", rotulo: "Cartaz de mural com tiras (A4)", grupo: "impressos", ...A4, desenho: { tipo: "cartaz-mural" }, negativo: false },
+  { arquivo: "impresso-panfletos.png", rotulo: "4 panfletos por folha (A4)", grupo: "impressos", ...A4, desenho: { tipo: "panfletos" }, negativo: false },
+]
+
+/** O catálogo inteiro, na ordem dos grupos da página. */
+export const TODAS_AS_PECAS: readonly PecaDaMarca[] = GRUPOS_DA_MARCA.flatMap((g) => [...PECAS_DA_MARCA, ...PECAS_DA_031].filter((p) => p.grupo === g.id))
+
 /** RN-314: só o que está no catálogo tem imagem. */
 export function pecaDoArquivo(arquivo: string): PecaDaMarca | null {
-  return PECAS_DA_MARCA.find((p) => p.arquivo === arquivo) ?? null
+  return TODAS_AS_PECAS.find((p) => p.arquivo === arquivo) ?? null
 }
 
 export type FormatoDaMarca = "png" | "svg"
@@ -183,16 +308,30 @@ export interface DadosDaMarca {
   /** O menor preço à venda, como "R$ 1,00". */
   preco: string
   dias: number
+  /** As seções ativas, na ordem do caderno (RN-321). */
+  secoes: readonly { nome: string; slug: string }[]
 }
 
-export function dadosDaMarca(urlDoSite: string, planos: Plano[]): DadosDaMarca {
+/** RN-321: sem as seções do banco, valem as seções iniciais. */
+export function dadosDaMarca(urlDoSite: string, planos: Plano[], secoes: readonly { nome: string; slug: string }[] = []): DadosDaMarca {
   const menor = menorPreco(planos)
   return {
     url: urlDoSite,
     endereco: urlDoSite.replace(/^https?:\/\//, ""),
     preco: formatarReais(menor?.valorCentavos ?? 100),
     dias: menor?.dias ?? 7,
+    secoes: secoes.length > 0 ? secoes.map(({ nome, slug }) => ({ nome, slug })) : CATEGORIAS_INICIAIS.map((nome) => ({ nome, slug: slugDaCategoria(nome) })),
   }
+}
+
+/** O caderno de Brasília, onde estão os anúncios. */
+export function cadernoDeBrasilia(d: DadosDaMarca): string {
+  return `${d.url}/df/brasilia`
+}
+
+/** RN-320: o caderno da seção em Brasília; se a seção não está entre as ativas, o caderno de Brasília. */
+export function cadernoDaSecao(d: DadosDaMarca, slug: string): string {
+  return d.secoes.some((s) => s.slug === slug) ? `${cadernoDeBrasilia(d)}/${slug}` : cadernoDeBrasilia(d)
 }
 
 export interface TextoPronto {
@@ -255,6 +394,36 @@ export function textosProntos(d: DadosDaMarca): TextoPronto[] {
         d.endereco,
       ].join("\n\n"),
       limite: 2000,
+    },
+    {
+      id: "legenda-carrossel-vender",
+      titulo: "Legenda do carrossel de dicas",
+      explicacao: "Para o carrossel \"5 dicas para vender rápido\".",
+      texto: [
+        "5 dicas para vender rápido nos classificados: foto de dia, preço no anúncio, o estado contado, resposta rápida e divulgação nos grupos.",
+        "Salve para usar quando for anunciar e mande para quem está vendendo alguma coisa.",
+        `${anuncio} ${d.endereco} (link na bio)`,
+      ].join("\n\n"),
+    },
+    {
+      id: "legenda-carrossel-seguranca",
+      titulo: "Legenda do carrossel de segurança",
+      explicacao: "Para o carrossel \"Compre com segurança\".",
+      texto: [
+        "Antes de fechar negócio: veja o produto antes de pagar, marque em lugar movimentado, desconfie de preço bom demais e confira os documentos.",
+        "Compartilhe com quem está comprando.",
+        `Procure por cidade e seção, de graça e sem cadastro: ${d.endereco} (link na bio)`,
+      ].join("\n\n"),
+    },
+    {
+      id: "legenda-secoes",
+      titulo: "Legenda das postagens de seção",
+      explicacao: "Troque [seção] pelo nome da seção da imagem, como Veículos ou Imóveis.",
+      texto: [
+        "Tem alguma coisa para vender em Brasília? Anuncie no caderno de [seção], como nos classificados do jornal.",
+        `${anuncio} Sem taxa sobre a venda: você combina direto com quem compra.`,
+        `${d.endereco}/df/brasilia (link na bio)`,
+      ].join("\n\n"),
     },
     {
       id: "apresentacao-facebook",
