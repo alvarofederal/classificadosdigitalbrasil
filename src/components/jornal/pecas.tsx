@@ -57,7 +57,7 @@ export function Rodape() {
           <Link href="/termos#privacidade" className="hover:underline">
             Privacidade
           </Link>
-          <Link href="/minha-conta/anuncios/novo" className="hover:underline">
+          <Link href="/anunciar" className="hover:underline">
             Anunciar
           </Link>
         </nav>

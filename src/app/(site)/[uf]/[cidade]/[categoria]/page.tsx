@@ -52,7 +52,7 @@ export default async function PaginaDaSecao({ params, searchParams }: Props) {
     c.classificados.planosAVenda(),
   ])
   const caminho = caminhoDaSecao(cidade, secao.slug)
-  const novoAnuncio = `/minha-conta/anuncios/novo?uf=${cidade.uf}&cidade=${cidade.codigo}&categoria=${secao.id}`
+  const novoAnuncio = `/anunciar?uf=${cidade.uf}&cidade=${cidade.codigo}&categoria=${secao.id}`
   const preco = `a partir de ${precoInicial(planos)}`
   const [primeiro, ...resto] = lista.itens
 

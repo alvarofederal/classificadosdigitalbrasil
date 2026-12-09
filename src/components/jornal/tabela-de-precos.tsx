@@ -65,7 +65,7 @@ export function TabelaDePrecos({ planos }: { planos: Plano[] }) {
                   </li>
                 ))}
               </ul>
-              <Link href={`/minha-conta/anuncios/novo?plano=${plano.codigo}`} className="botao botao-pequeno mt-4">
+              <Link href={`/anunciar?plano=${plano.codigo}`} className="botao botao-pequeno mt-4">
                 Anunciar no {plano.nome}
                 {primeiro && ` · a partir de ${formatarReais(valorDoPeriodo(plano, primeiro)!)}`}
               </Link>

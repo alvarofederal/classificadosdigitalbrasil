@@ -6,53 +6,16 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import type { NovaFoto } from "@/application/ports/caderno"
-import { ALINHAMENTOS, type ConteudoDoAnuncio, ESTILOS_DE_TITULO, MOLDURAS } from "@/domain/anuncio/anuncio"
 import { container } from "@/infrastructure/container"
 import { formatarDia } from "@/lib/formatadores"
-import { type EstadoFormulario, checkbox, codigoIbge, deResultado, lerFormulario, reaisOpcional, texto, umDe } from "@/lib/formularios"
+import { conteudoDe, schemaAnuncio, schemaPlano } from "@/lib/formulario-do-anuncio"
+import { type EstadoFormulario, codigoIbge, deResultado, lerFormulario, texto } from "@/lib/formularios"
+import { apagarRascunho } from "@/lib/rascunho-cookie"
 import { NAO_AUTORIZADO, autorizar } from "@/lib/sessao"
-
-const schemaAnuncio = z.object({
-  categoriaId: texto,
-  uf: texto,
-  cidadeCodigo: codigoIbge,
-  titulo: texto,
-  texto: texto,
-  preco: reaisOpcional(),
-  moldura: umDe(MOLDURAS, "Escolha a moldura."),
-  estiloTitulo: umDe(ESTILOS_DE_TITULO, "Escolha o estilo do título."),
-  alinhamento: umDe(ALINHAMENTOS, "Escolha o alinhamento."),
-  estrelas: checkbox,
-})
-
-function conteudoDe(dados: z.infer<typeof schemaAnuncio>): ConteudoDoAnuncio {
-  return {
-    categoriaId: dados.categoriaId,
-    uf: dados.uf,
-    cidadeCodigo: dados.cidadeCodigo,
-    titulo: dados.titulo,
-    texto: dados.texto,
-    precoCentavos: dados.preco,
-    estilo: { moldura: dados.moldura, estiloTitulo: dados.estiloTitulo, alinhamento: dados.alinhamento, estrelas: dados.estrelas },
-  }
-}
 
 function ator(usuario: { id: string; perfil: "ANUNCIANTE" | "ADMIN" }) {
   return { usuarioId: usuario.id, perfil: usuario.perfil }
 }
-
-const schemaPlano = z.object({
-  planoCodigo: texto,
-  dias: z
-    .string()
-    .optional()
-    .transform((v) => Number(v ?? 0)),
-  // Feature 017 (RF-172, RF-173): Pix ou dias do banco; sem o campo, Pix, como antes.
-  forma: z
-    .string()
-    .optional()
-    .transform((v): "PIX" | "BANCO" => (v === "BANCO" ? "BANCO" : "PIX")),
-})
 
 export async function criarAnuncioAction(formData: FormData): Promise<EstadoFormulario> {
   const usuario = await autorizar("ANUNCIANTE")
@@ -64,6 +27,8 @@ export async function criarAnuncioAction(formData: FormData): Promise<EstadoForm
     { ...conteudoDe(lido.dados), planoCodigo: lido.dados.planoCodigo, dias: lido.dados.dias, forma: lido.dados.forma },
   )
   if (!resultado.ok) return deResultado(resultado)
+  // Feature 032 (RN-332): publicado o anúncio, o que estava guardado antes da conta sai.
+  await apagarRascunho()
   revalidatePath("/minha-conta")
   redirect(`/minha-conta/anuncios/${resultado.valor.anuncioId}?novo=1`)
 }

@@ -17,6 +17,8 @@ export default async function ConfirmarEmail({ searchParams }: { searchParams: P
   const busca = await searchParams
   const voltar = parametro(busca.voltar) ?? undefined
   const envioFalhou = parametro(busca.envio) === "falhou"
+  // Feature 032 (RF-332): depois do código, a pessoa volta ao anúncio que escreveu antes da conta.
+  const comRascunho = voltar?.includes("rascunho=1") ?? false
 
   return (
     <div className="flex flex-col gap-5">
@@ -31,6 +33,7 @@ export default async function ConfirmarEmail({ searchParams }: { searchParams: P
           por 15 minutos; se não chegar, confira a caixa de spam.
         </p>
       )}
+      {comRascunho && <p className="text-sm">Seu anúncio está guardado. Depois do código, você volta a ele para publicar.</p>}
       <FormularioConfirmarEmail voltar={voltar} />
 
       <div className="flex flex-wrap items-center gap-3 border-t border-fio pt-4">

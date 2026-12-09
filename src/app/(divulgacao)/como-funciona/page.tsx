@@ -84,7 +84,7 @@ export default async function ComoFunciona({ searchParams }: { searchParams: Pro
             Pix. Quem procura não paga e não precisa de cadastro.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/minha-conta/anuncios/novo" className="botao">
+            <Link href="/anunciar" className="botao">
               Anunciar agora
             </Link>
             <Link href="/" className="botao botao-vazado">

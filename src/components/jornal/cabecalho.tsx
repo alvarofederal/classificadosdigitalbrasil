@@ -32,7 +32,7 @@ export async function Cabecalho({ compacto = false, lugar }: { compacto?: boolea
           <Link href="/como-funciona#contato" className="hidden hover:underline md:inline">
             Contato
           </Link>
-          <Link href="/minha-conta/anuncios/novo" className="font-bold hover:underline">
+          <Link href="/anunciar" className="font-bold hover:underline">
             Anunciar
           </Link>
           {areaDoUsuario ? (

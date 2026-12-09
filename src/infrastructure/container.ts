@@ -2,6 +2,7 @@
 
 import type { Correio, EnderecosDoSite } from "@/application/ports/correio"
 import { AutenticarUsuarioUseCase } from "@/application/use-cases/acesso/autenticar-usuario"
+import { ConferirRascunhoUseCase } from "@/application/use-cases/anuncios/rascunho"
 import {
   ApagarCadastrosSemRespostaUseCase,
   ContinuarOuDesistirUseCase,
@@ -228,6 +229,8 @@ function montar() {
     cancelarTrocaDeEmail: new CancelarTrocaDeEmailUseCase(depsDoCodigo),
 
     criarAnuncio: new CriarAnuncioUseCase(anuncios, categorias, localidades, codigos, depsDePagamento, { repositorio: banco, usar: usarDiasDoBanco }),
+    // Feature 032 (RN-330): o anúncio escrito antes da conta, conferido sem gravar.
+    conferirRascunho: new ConferirRascunhoUseCase(categorias, localidades, planos),
     usarDiasDoBanco,
     editarAnuncio: new EditarAnuncioUseCase(anuncios, categorias, localidades, relogio),
     removerAnuncio: new RemoverAnuncioUseCase(anuncios, pagamentos, gateway),

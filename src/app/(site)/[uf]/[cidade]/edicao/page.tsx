@@ -50,7 +50,7 @@ export default async function PaginaDaEdicao({ params, searchParams }: Props) {
   const paraGrupos = imagens("grupo")
   const paraStatus = imagens("status")
   const edicaoDaCidade = `${caminhoDaCidade(cidade)}/edicao`
-  const anunciar = `/minha-conta/anuncios/novo?uf=${cidade.uf}&cidade=${cidade.codigo}${secao ? `&categoria=${secao.id}` : ""}`
+  const anunciar = `/anunciar?uf=${cidade.uf}&cidade=${cidade.codigo}${secao ? `&categoria=${secao.id}` : ""}`
   const totalDaCidade = secoes.reduce((soma, s) => soma + s.total, 0)
 
   return (

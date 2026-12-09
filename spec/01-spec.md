@@ -244,6 +244,16 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
+### Anúncio antes da conta (feature 032)
+
+| ID | Requisito |
+|---|---|
+| RF-330 | "Anunciar" abre o editor sem conta, em `/anunciar`, com a prévia no caderno. |
+| RF-331 | "Continuar para publicar" guarda o anúncio neste aparelho e leva a criar a conta, ou a entrar. |
+| RF-332 | Depois do código do e-mail, ou de entrar, a pessoa volta ao anúncio preenchido em "Novo anúncio" e publica pelo Pix ou com os dias do banco. |
+| RF-333 | A criação da conta já vem com a cidade do anúncio e o aviso de que ele está guardado. |
+| RF-334 | Os links de anunciar das páginas públicas levam a `/anunciar`, com cidade, seção e plano. |
+
 ### Mais peças para as redes (feature 031)
 
 | ID | Requisito |
@@ -416,6 +426,12 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-330 | O anúncio guardado é conferido como um anúncio de verdade antes de ser guardado; com erro, a pessoa corrige no editor. |
+| RN-331 | O anúncio guardado não é anúncio: sem código, sem página, sem cobrança. Sem conta com e-mail confirmado, ninguém cria nem paga anúncio (RF-151). |
+| RN-332 | O anúncio guardado fica num cookie só deste navegador, por 3 dias, sem dado pessoal; sai ao publicar. |
+| RN-333 | Quem já entrou com o e-mail confirmado vai de `/anunciar` ao "Novo anúncio"; o administrador, ao do Painel. |
+| RN-334 | Na publicação, o anúncio que veio guardado é conferido de novo, como qualquer anúncio. |
+| RN-335 | "Novo anúncio" só vem preenchido pelo caminho da publicação (`?rascunho=1`); pelo menu, começa em branco. |
 | RN-320 | O QR e o endereço da peça de seção levam ao caderno da seção em Brasília; se a seção não estiver entre as ativas, ao caderno de Brasília. |
 | RN-321 | O índice mostra as seções ativas, na ordem do caderno, lidas na hora; sem banco, as seções iniciais. |
 | RN-322 | As peças só prometem o que o site faz: não dizem que anunciar é grátis; "sem taxa sobre a venda" vale porque o site não intermedeia a venda. |

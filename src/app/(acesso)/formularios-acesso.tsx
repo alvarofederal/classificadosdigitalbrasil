@@ -136,7 +136,20 @@ export function FormularioEntrar({ voltar }: { voltar?: string }) {
   )
 }
 
-export function FormularioCadastro({ voltar, convite, emailDoConvite }: { voltar?: string; convite?: string; emailDoConvite?: string | null }) {
+export function FormularioCadastro({
+  voltar,
+  convite,
+  emailDoConvite,
+  ufInicial,
+  cidadeInicial,
+}: {
+  voltar?: string
+  convite?: string
+  emailDoConvite?: string | null
+  /** Feature 032 (RF-333): a cidade do anúncio escrito antes da conta. */
+  ufInicial?: string
+  cidadeInicial?: number
+}) {
   const { estado, pendente, onSubmit, formRef, erro } = useFormularioAcao(cadastrarAction)
   return (
     <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
@@ -157,7 +170,14 @@ export function FormularioCadastro({ voltar, convite, emailDoConvite }: { voltar
       <Campo rotulo="E-mail" nome="email" erro={erro("email")} obrigatorio>
         <input {...aria("email", erro("email"))} type="email" className="campo" autoComplete="email" maxLength={160} defaultValue={emailDoConvite ?? undefined} />
       </Campo>
-      <SeletorLocalidade erroUf={erro("uf")} erroCidade={erro("cidadeCodigo")} obrigatorio rotuloCidade="Sua cidade" />
+      <SeletorLocalidade
+        ufInicial={ufInicial}
+        cidadeInicial={cidadeInicial}
+        erroUf={erro("uf")}
+        erroCidade={erro("cidadeCodigo")}
+        obrigatorio
+        rotuloCidade="Sua cidade"
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo rotulo="Senha" nome="senha" erro={erro("senha")} obrigatorio dica={`Mínimo de ${SENHA_MINIMA} caracteres.`}>
           <input {...aria("senha", erro("senha"))} type="password" className="campo" autoComplete="new-password" />

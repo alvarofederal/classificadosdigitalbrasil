@@ -50,7 +50,7 @@ export default async function PaginaDoAnuncio({ params }: Props) {
           <Link href="/" className="botao botao-vazado">
             Ver outros anúncios
           </Link>
-          <Link href="/minha-conta/anuncios/novo" className="botao">
+          <Link href="/anunciar" className="botao">
             Anunciar a partir de {precoInicial(planos)}
           </Link>
         </div>
@@ -108,7 +108,7 @@ export default async function PaginaDoAnuncio({ params }: Props) {
         <section className="border border-dashed border-tinta p-4 text-center">
           <p className="font-titulo text-lg font-bold uppercase">Anuncie você também</p>
           <p className="text-sm">Seu anúncio no caderno da sua cidade, a partir de {precoInicial(planos)}.</p>
-          <Link href="/minha-conta/anuncios/novo" className="botao botao-pequeno mt-3">
+          <Link href="/anunciar" className="botao botao-pequeno mt-3">
             Criar meu anúncio
           </Link>
         </section>

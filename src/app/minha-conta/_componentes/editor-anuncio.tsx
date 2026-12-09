@@ -41,6 +41,7 @@ export function EditorAnuncio({
   codigo,
   planos,
   planoAtual = "SIMPLES",
+  diasAtual,
   banco,
   textoDoBotaoComBanco,
   avisoComBanco,
@@ -56,6 +57,8 @@ export function EditorAnuncio({
   /** Só no anúncio novo: escolha de plano e período (feature 003). */
   planos?: Plano[]
   planoAtual?: string
+  /** Feature 032 (RF-332): o período que a pessoa já tinha escolhido antes de criar a conta. */
+  diasAtual?: Periodo
   /** Só no anúncio novo: saldo do banco de dias (feature 017, RF-172). */
   banco?: SaldoDoBanco
   /** Texto do botão quando o anúncio vai ao ar com os dias do banco. */
@@ -70,7 +73,7 @@ export function EditorAnuncio({
   const [estilo, setEstilo] = useState<EstiloDoAnuncio>(iniciais.estilo)
   const [categoriaId, setCategoriaId] = useState(iniciais.categoriaId)
   const [plano, setPlano] = useState(planoAtual)
-  const [dias, setDias] = useState<Periodo>(7)
+  const [dias, setDias] = useState<Periodo>(diasAtual ?? 7)
   const [forma, setForma] = useState<FormaDePagamento>("PIX")
   const categoriaNome = categorias.find((c) => c.id === categoriaId)?.nome
   const { estado, pendente, onSubmit, formRef, erro } = useFormularioAcao(acao)

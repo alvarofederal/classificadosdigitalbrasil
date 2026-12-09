@@ -42,7 +42,7 @@ export default async function PaginaDaCidade({ params }: Props) {
   const anuncios = comAnuncios.length > 0 ? await c.classificados.primeirosPorSecao({ cidadeCodigo: cidade.codigo, categoriaIds: comAnuncios, limite: POR_SECAO, agora }) : {}
   const total = Object.values(contagem).reduce((soma, n) => soma + n, 0)
   const preco = `a partir de ${precoInicial(planos)}`
-  const anunciarAqui = (categoriaId?: string) => `/minha-conta/anuncios/novo?uf=${cidade.uf}&cidade=${cidade.codigo}${categoriaId ? `&categoria=${categoriaId}` : ""}`
+  const anunciarAqui = (categoriaId?: string) => `/anunciar?uf=${cidade.uf}&cidade=${cidade.codigo}${categoriaId ? `&categoria=${categoriaId}` : ""}`
 
   return (
     <div className="pt-3">
