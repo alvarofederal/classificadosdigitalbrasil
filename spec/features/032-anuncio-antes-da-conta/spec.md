@@ -59,4 +59,10 @@
   - *Segundo caminho: um anúncio em Imóveis, depois "Entre" na criação da conta, o aviso na tela de entrar e, ao entrar, o "Novo anúncio" preenchido. Com "Pagar com Pix", o anúncio nasceu aguardando pagamento, com a cobrança, como antes.*
   - *Logado, `/anunciar?uf=DF&cidade=…&plano=FOTOS` levou ao "Novo anúncio" com os mesmos parâmetros. No celular (375 px), sem rolagem para o lado.*
   - *A conta e os anúncios de teste foram apagados do banco local depois.)*
-- [ ] T-377 Publicar com o OK do Álvaro e conferir no ar
+- [x] T-377 Publicar com o OK do Álvaro e conferir no ar *(2026-12-09: "Pode publicar". Enviado às 19h47 (commit `41e8a9d`), no ar às 19h48. Conferido em `classificadosdigitaisbr.com.br`, sem criar conta nem anúncio:*
+  - *as páginas públicas (capa, Brasília, Veículos, Edição, Como funciona e página do anúncio) não têm mais link para `/minha-conta/anuncios/novo`;*
+  - *o "Anunciar aqui" de Veículos abre `/anunciar` com a seção e a cidade;*
+  - *"Continuar" vazio mostra os erros no editor;*
+  - *com texto, leva à criação da conta com o aviso e Brasília já escolhida;*
+  - *voltar a `/anunciar` traz o texto guardado;*
+  - *"Novo anúncio" sem login leva a entrar.)*
