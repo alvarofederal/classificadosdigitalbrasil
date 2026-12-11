@@ -244,6 +244,15 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
+### Visitas do site no Painel (feature 033)
+
+| ID | Requisito |
+|---|---|
+| RF-340 | O site conta as visitas de todas as suas páginas, menos o Painel. |
+| RF-341 | Painel → Resumo mostra as visitas de hoje, dos últimos 7 e dos últimos 30 dias: pessoas, páginas vistas e visitas às páginas de anúncio. |
+| RF-342 | Gráfico das páginas vistas em cada um dos últimos 30 dias, com as pessoas na leitura de cada dia. |
+| RF-343 | O Resumo diz desde quando o site conta as visitas. |
+
 ### Anúncio antes da conta (feature 032)
 
 | ID | Requisito |
@@ -426,6 +435,11 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-340 | A pessoa é o HMAC da feature 013 (RN-131), com "site" no lugar do anúncio; sem IP guardado. |
+| RN-341 | Não contam robôs, prévias de link, o administrador logado e pedidos de fora do site. |
+| RN-342 | Recarregar a mesma página só conta de novo depois de 30 minutos; no máximo 300 páginas por pessoa no dia. |
+| RN-343 | Dia de Brasília; os períodos terminam hoje; a pessoa conta uma vez por período. |
+| RN-344 | Sem `VISITAS_SEGREDO`, nada é contado e o Resumo avisa que a contagem está desligada. |
 | RN-330 | O anúncio guardado é conferido como um anúncio de verdade antes de ser guardado; com erro, a pessoa corrige no editor. |
 | RN-331 | O anúncio guardado não é anúncio: sem código, sem página, sem cobrança. Sem conta com e-mail confirmado, ninguém cria nem paga anúncio (RF-151). |
 | RN-332 | O anúncio guardado fica num cookie só deste navegador, por 3 dias, sem dado pessoal; sai ao publicar. |

@@ -310,6 +310,17 @@ model VisitaAnuncio {
   @@map("visitas_anuncio")
 }
 
+/// Feature 033 (RF-340, RN-340): uma linha por dia de Brasília e pessoa, com as páginas vistas no dia (RN-342).
+/// Sem IP: a pessoa é o HMAC da feature 013, com "site" no lugar do anúncio.
+model VisitaDoSite {
+  dia     DateTime @db.Date
+  chave   String   @db.Char(64)
+  paginas Int      @default(1)
+
+  @@id([dia, chave])
+  @@map("visitas_do_site")
+}
+
 // ─────────────────────────────────────────
 // PLANOS E PAGAMENTO (feature 003; ADR-07 Pix estático; ADR-12 gateway)
 // ─────────────────────────────────────────

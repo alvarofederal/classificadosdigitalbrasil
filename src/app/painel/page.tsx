@@ -7,16 +7,19 @@ import { container } from "@/infrastructure/container"
 import { formatarDataHora, formatarReais } from "@/lib/formatadores"
 import { cn } from "@/lib/utils"
 import { ContatoDoCadastro } from "./_componentes/contato-do-cadastro"
+import { VisitasDoSite } from "./_componentes/visitas-do-site"
 
 export const metadata: Metadata = { title: "Painel", robots: { index: false } }
 
 export default async function Resumo() {
   const c = container()
-  const [resumo, configuracao, cadastros] = await Promise.all([
+  const [resumo, configuracao, cadastros, visitas] = await Promise.all([
     c.painel.resumo(c.relogio.agora()),
     c.configuracao.obter(),
     // Feature 024 (RF-244): cadastros sem confirmação esperando contato ou aguardando resposta.
     c.lembreteDeCadastros.listar(),
+    // Feature 033 (RF-341): as visitas do site inteiro.
+    c.resumoDasVisitasDoSite.executar(),
   ])
   const esperando = cadastros.filter((x) => x.esperaContato).length
 
@@ -80,6 +83,7 @@ export default async function Resumo() {
           .
         </p>
       )}
+      <VisitasDoSite resumo={visitas} />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {numeros.map((n) => (
           <li key={n.rotulo}>

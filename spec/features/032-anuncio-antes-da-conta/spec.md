@@ -1,6 +1,6 @@
 # 032 · Anúncio antes da conta
 
-*Pedido do Álvaro em 2026-12-09. Fase 1 do plano de conversão: a 033 traz os avisos que vendem, a 034 o "destacar agora" e a 035 o score e a ordem por giro.*
+*Pedido do Álvaro em 2026-12-09. Fase 1 do plano de conversão: a 034 traz os avisos que vendem, a 035 o "destacar agora" e a 036 o score e a ordem por giro (a 033 virou as visitas do site no Painel, pedidas no meio do caminho).*
 
 ## Spec
 
@@ -33,7 +33,7 @@
 
 ## Plano
 
-- **Onde fica o anúncio guardado (ADR-33).** Num cookie, e não numa tabela, como a análise previa. As fotos só entram no álbum depois de o anúncio existir, então o guardado tem só texto e escolhas, menos de 1 KB, e nada pessoal. Sem tabela, não há migration nem rotina de limpeza, e não há o que acumular de quem desistiu. A conferência final continua no `CriarAnuncioUseCase`. O custo: vale só neste navegador, e o site não sabe quem parou no meio. Lembrar quem criou a conta e não publicou fica para a 033.
+- **Onde fica o anúncio guardado (ADR-33).** Num cookie, e não numa tabela, como a análise previa. As fotos só entram no álbum depois de o anúncio existir, então o guardado tem só texto e escolhas, menos de 1 KB, e nada pessoal. Sem tabela, não há migration nem rotina de limpeza, e não há o que acumular de quem desistiu. A conferência final continua no `CriarAnuncioUseCase`. O custo: vale só neste navegador, e o site não sabe quem parou no meio. Lembrar quem criou a conta e não publicou fica para a 034.
 - **Aplicação.** `ConferirRascunhoUseCase` confere o conteúdo e o plano (`validarComCatalogos` e `conferirPlano`) sem gravar nada.
 - **Apresentação.**
   - `lib/rascunho.ts`: transforma o anúncio guardado em texto e de volta, conferindo o formato; é puro e testado.

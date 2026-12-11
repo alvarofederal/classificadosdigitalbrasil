@@ -50,6 +50,7 @@ import { CorrigirEmailPeloAdministradorUseCase } from "@/application/use-cases/a
 import { ApagarVencidosUseCase, AvisarAntesDeApagarUseCase } from "@/application/use-cases/anuncios/guarda"
 import { AvisarVencimentosUseCase } from "@/application/use-cases/anuncios/vencimento"
 import { RegistrarVisitaUseCase, ResumirVisitasUseCase } from "@/application/use-cases/anuncios/visitas"
+import { RegistrarVisitaDoSiteUseCase, ResumoDasVisitasDoSiteUseCase } from "@/application/use-cases/site/visitas-do-site"
 import {
   ConfirmarPagamentoUseCase,
   MontarCobrancaPixUseCase,
@@ -97,7 +98,7 @@ import {
 } from "./prisma/repositorios-pagamento"
 import { dominioDeProducao } from "./endereco-do-site"
 import { DepoisDaResposta } from "./segundo-plano"
-import { HmacAnonimizadorDeVisitante, PrismaVisitasQuery, PrismaVisitasRepository } from "./visitas"
+import { HmacAnonimizadorDeVisitante, PrismaVisitasDoSiteQuery, PrismaVisitasDoSiteRepository, PrismaVisitasQuery, PrismaVisitasRepository } from "./visitas"
 import { BcryptHashDeSenha, CloudinaryFotoStorage, GeradorDeCodigoAleatorio, RelogioDoSistema, TokenDeSessaoAleatorio } from "./servicos"
 
 /** Endereço público para o aviso do gateway (webhook): o domínio do site, mesmo se a Vercel informar outro endereço dele (ADR-30, ADR-31). */
@@ -240,6 +241,9 @@ function montar() {
     registrarResultado: new RegistrarResultadoUseCase(anuncios, relogio),
     registrarVisita: new RegistrarVisitaUseCase(anuncios, new PrismaVisitasRepository(prisma), anonimizador, relogio),
     resumirVisitas: new ResumirVisitasUseCase(new PrismaVisitasQuery(prisma), anonimizador, relogio),
+    // Feature 033 (RF-340 a RF-343): as visitas do site inteiro, para o Resumo do Painel.
+    registrarVisitaDoSite: new RegistrarVisitaDoSiteUseCase(new PrismaVisitasDoSiteRepository(prisma), anonimizador, relogio),
+    resumoDasVisitasDoSite: new ResumoDasVisitasDoSiteUseCase(new PrismaVisitasDoSiteQuery(prisma), anonimizador, relogio),
 
     prepararUpload: new PrepararUploadDeFotosUseCase(anuncios, fotos, storage, planos),
     adicionarFotos: new AdicionarFotosUseCase(anuncios, fotos, storage, planos),

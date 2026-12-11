@@ -1,7 +1,16 @@
 // INFRAESTRUTURA — a pessoa como chave HMAC e as visitas no MySQL (feature 013, ADR-18).
 
 import { createHmac } from "crypto"
-import type { AnonimizadorDeVisitante, RegistroDaVisita, VisitaDaPessoa, VisitasQuery, VisitasRepository } from "@/application/ports/visitas"
+import type {
+  AnonimizadorDeVisitante,
+  RegistroDaVisita,
+  TotaisDoPeriodo,
+  VisitaDaPessoa,
+  VisitasDoSiteQuery,
+  VisitasDoSiteRepository,
+  VisitasQuery,
+  VisitasRepository,
+} from "@/application/ports/visitas"
 import type { Dia, LocalDaVisita, VisitasDoDia } from "@/domain/anuncio/visitas"
 import type { PrismaClient } from "@/generated/prisma"
 
@@ -88,5 +97,56 @@ export class PrismaVisitasQuery implements VisitasQuery {
       SELECT cidade, uf, pais, COUNT(DISTINCT chave) AS pessoas FROM visitas_anuncio
       WHERE anuncioId = ${anuncioId} GROUP BY cidade, uf, pais`
     return linhas.map((l) => ({ cidade: l.cidade, uf: l.uf, pais: l.pais, pessoas: Number(l.pessoas) }))
+  }
+}
+
+// ── Visitas do site inteiro (feature 033, RF-340 a RF-343) ──
+
+export class PrismaVisitasDoSiteRepository implements VisitasDoSiteRepository {
+  constructor(private readonly db: PrismaClient) {}
+
+  /** RN-342, do mesmo jeito da 013: soma na linha do dia abaixo do limite; se nada mudou, cria a linha. */
+  async registrar(visita: { dia: Dia; chave: string }, limitePorDia: number): Promise<RegistroDaVisita> {
+    const { dia, chave } = visita
+    const somou = await this.db.$executeRaw`
+      UPDATE visitas_do_site SET paginas = paginas + 1
+      WHERE dia = ${dia} AND chave = ${chave} AND paginas < ${limitePorDia}`
+    if (somou > 0) return "REPETIDA"
+    const criou = await this.db.$executeRaw`INSERT IGNORE INTO visitas_do_site (dia, chave, paginas) VALUES (${dia}, ${chave}, 1)`
+    return criou > 0 ? "NOVA" : "NO_LIMITE"
+  }
+}
+
+export class PrismaVisitasDoSiteQuery implements VisitasDoSiteQuery {
+  constructor(private readonly db: PrismaClient) {}
+
+  /** RN-343: pessoas diferentes no período, contadas uma vez; e as visitas às páginas de anúncio no mesmo período. */
+  async totais(inicio: Dia, fim: Dia): Promise<TotaisDoPeriodo> {
+    const [site, anuncios] = await Promise.all([
+      this.db.$queryRaw<Array<{ pessoas: bigint; paginas: bigint | number | null }>>`
+        SELECT COUNT(DISTINCT chave) AS pessoas, SUM(paginas) AS paginas FROM visitas_do_site WHERE dia BETWEEN ${inicio} AND ${fim}`,
+      this.db.$queryRaw<Array<{ visitas: bigint | number | null }>>`
+        SELECT SUM(vezes) AS visitas FROM visitas_anuncio WHERE dia BETWEEN ${inicio} AND ${fim}`,
+    ])
+    return {
+      pessoas: Number(site[0]?.pessoas ?? 0),
+      paginas: Number(site[0]?.paginas ?? 0),
+      visitasAAnuncios: Number(anuncios[0]?.visitas ?? 0),
+    }
+  }
+
+  async porDia(desde: Dia) {
+    const linhas = await this.db.visitaDoSite.groupBy({
+      by: ["dia"],
+      where: { dia: { gte: paraData(desde) } },
+      _count: { _all: true },
+      _sum: { paginas: true },
+    })
+    return linhas.map((l) => ({ dia: paraDia(l.dia), pessoas: l._count._all, paginas: l._sum.paginas ?? 0 }))
+  }
+
+  async primeiroDia(): Promise<Dia | null> {
+    const primeira = await this.db.visitaDoSite.findFirst({ orderBy: { dia: "asc" }, select: { dia: true } })
+    return primeira ? paraDia(primeira.dia) : null
   }
 }

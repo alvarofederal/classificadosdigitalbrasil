@@ -34,3 +34,26 @@ export interface VisitasQuery {
   /** Pessoas por cidade de um anúncio. */
   cidades(anuncioId: string): Promise<Array<LocalDaVisita & { pessoas: number }>>
 }
+
+// ── Visitas do site inteiro (feature 033, RF-340 a RF-343) ──
+
+export interface VisitasDoSiteRepository {
+  /** Soma uma página vista pela pessoa no dia, até `limitePorDia` (RN-342). */
+  registrar(visita: { dia: Dia; chave: string }, limitePorDia: number): Promise<RegistroDaVisita>
+}
+
+export interface TotaisDoPeriodo {
+  /** Pessoas diferentes no período, cada uma contada uma vez (RN-343). */
+  pessoas: number
+  paginas: number
+  /** Visitas às páginas de anúncio no mesmo período (feature 013). */
+  visitasAAnuncios: number
+}
+
+export interface VisitasDoSiteQuery {
+  totais(inicio: Dia, fim: Dia): Promise<TotaisDoPeriodo>
+  /** Pessoas e páginas por dia, de `desde` até hoje; só vêm os dias com visita. */
+  porDia(desde: Dia): Promise<Array<{ dia: Dia; pessoas: number; paginas: number }>>
+  /** O primeiro dia com visita contada, ou null (RF-343). */
+  primeiroDia(): Promise<Dia | null>
+}
