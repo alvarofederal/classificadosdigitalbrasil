@@ -51,4 +51,5 @@
 - [x] T-392 `AvisosQueVendemUseCase` e a porta, com testes (RN-353 a RN-355, RN-357) *(10 testes em `tests/unit/avisos-que-vendem.test.ts`)*
 - [x] T-393 Colunas, migration, repositório e rota diária (RF-354)
 - [x] T-394 Testes, typecheck, build e uma rodada no banco local, com as cartas no terminal *(2026-12-12: testes, typecheck e `next build`; migration aplicada no MariaDB local. Numa rodada com casos montados — anúncio de ontem sem Pix, anúncio no ar há 6 dias sem mensagem, anúncio no ar com mensagem de anteontem e conta confirmada anteontem sem anúncio e com 7 + 7 dias —, saíram as três cartas certas, nenhuma para o anúncio com mensagem, e a segunda rodada não repetiu nada. Os casos foram apagados depois.)*
-- [ ] T-395 Publicar com o OK do Álvaro e conferir a primeira rodada
+- [x] T-395 Publicar com o OK do Álvaro *(2026-12-12, às 15h17: a migration `20261212120000_avisos_que_vendem` rodou no deploy; as páginas responderam 200 e a rota diária respondeu 401 sem a chave)*
+- [ ] T-396 Conferir a primeira rodada (2026-12-13, 9h) nos registros da Vercel
