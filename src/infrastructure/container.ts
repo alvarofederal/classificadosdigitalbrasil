@@ -49,6 +49,8 @@ import { CriarAnuncioDoAdministradorUseCase } from "@/application/use-cases/anun
 import { CorrigirEmailPeloAdministradorUseCase } from "@/application/use-cases/admin/corrigir-email"
 import { ApagarVencidosUseCase, AvisarAntesDeApagarUseCase } from "@/application/use-cases/anuncios/guarda"
 import { AvisarVencimentosUseCase } from "@/application/use-cases/anuncios/vencimento"
+import { AvisosQueVendemUseCase } from "@/application/use-cases/anuncios/avisos-que-vendem"
+import { PrismaAvisosQueVendemRepository } from "./prisma/avisos-que-vendem"
 import { RegistrarVisitaUseCase, ResumirVisitasUseCase } from "@/application/use-cases/anuncios/visitas"
 import { RegistrarVisitaDoSiteUseCase, ResumoDasVisitasDoSiteUseCase } from "@/application/use-cases/site/visitas-do-site"
 import {
@@ -164,6 +166,7 @@ function montar() {
     resultadoDoAnuncio: (anuncioId) => `${enderecoDoSite}/minha-conta/anuncios/${anuncioId}#fechou-negocio`,
     convite: (codigo) => `${enderecoDoSite}/convite/${codigo}`,
     continuarCadastro: (codigo, escolha) => `${enderecoDoSite}/continuar-cadastro/${codigo}?escolha=${escolha}`,
+    novoAnuncio: () => `${enderecoDoSite}/minha-conta/anuncios/novo`,
   }
   // Feature 016 (ADR-20): código por e-mail.
   const segundoPlano = new DepoisDaResposta()
@@ -274,6 +277,8 @@ function montar() {
     enviarEmailDeTeste: new EnviarEmailDeTesteUseCase(correio),
     // Feature 012 (ADR-17): rodada diária chamada pelo agendador da Vercel.
     avisarVencimentos: new AvisarVencimentosUseCase(new PrismaAvisosDeVencimentoRepository(prisma), correio, relogio, enderecos),
+    // Feature 034 (RF-354): falta o Pix, anúncio parado e conta sem anúncio, na mesma rodada diária.
+    avisosQueVendem: new AvisosQueVendemUseCase(new PrismaAvisosQueVendemRepository(prisma), correio, relogio, enderecos),
     // Feature 018 (ADR-24): a rodada dos vencidos apaga mensagens aos 90 dias e anúncios aos 180, e avisa 7 dias antes.
     apagarVencidos: new ApagarVencidosUseCase(guarda, pagamentos, gateway, storage, relogio),
     avisarAntesDeApagar: new AvisarAntesDeApagarUseCase(guarda, correio, relogio, enderecos),

@@ -371,6 +371,7 @@ export const enderecosDeTeste: EnderecosDoSite = {
   resultadoDoAnuncio: (anuncioId) => `https://classificados.teste/minha-conta/anuncios/${anuncioId}#fechou-negocio`,
   convite: (codigo) => `https://classificados.teste/convite/${codigo}`,
   continuarCadastro: (codigo, escolha) => `https://classificados.teste/continuar-cadastro/${codigo}?escolha=${escolha}`,
+  novoAnuncio: () => "https://classificados.teste/minha-conta/anuncios/novo",
 }
 
 /** Feature 012: anúncios com dono e a marca do aviso de vencimento (`avisadoPara`). */

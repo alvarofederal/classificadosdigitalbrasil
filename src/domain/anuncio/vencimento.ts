@@ -45,7 +45,8 @@ export function quandoSaiDoCaderno(expiraEm: Date, agora: Date): { dia: DiaDaSai
 
 export interface DadosDoAvisoDeVencimento {
   dono: { nome: string }
-  anuncio: { codigo: string; titulo: string; expiraEm: Date; visualizacoes: number }
+  /** Feature 034 (RF-353): as mensagens recebidas; sem o número, a carta fala só das visitas. */
+  anuncio: { codigo: string; titulo: string; expiraEm: Date; visualizacoes: number; mensagens?: number }
   agora: Date
   /** O anúncio em Minha conta, onde se renova. */
   linkParaRenovar: string
@@ -60,10 +61,13 @@ export function montarAvisoDeVencimento(dados: DadosDoAvisoDeVencimento): Carta 
   const { anuncio } = dados
   const quando = quandoSaiDoCaderno(anuncio.expiraEm, dados.agora)
   const paragrafos = [`Seu anúncio "${anuncio.titulo}" (código ${anuncio.codigo}) sai do caderno ${quando.texto}.`]
-  if (anuncio.visualizacoes > 0) {
-    const visitas = `${NUMERO.format(anuncio.visualizacoes)} ${anuncio.visualizacoes === 1 ? "visita" : "visitas"}`
-    paragrafos.push(`Até agora ele teve ${visitas} na página do anúncio.`)
-  }
+  const mensagens = anuncio.mensagens ?? 0
+  const resultados = [
+    ...(anuncio.visualizacoes > 0 ? [`${NUMERO.format(anuncio.visualizacoes)} ${anuncio.visualizacoes === 1 ? "visita" : "visitas"} na página do anúncio`] : []),
+    // Feature 034 (RF-353)
+    ...(mensagens > 0 ? [`${NUMERO.format(mensagens)} ${mensagens === 1 ? "mensagem" : "mensagens"} de interessados`] : []),
+  ]
+  if (resultados.length > 0) paragrafos.push(`Até agora ele teve ${resultados.join(" e ")}.`)
   // RN-12: renovar antes do fim soma os dias depois do prazo atual.
   paragrafos.push("Para continuar no caderno, renove em Minha conta. Renovando antes do fim, os dias novos entram depois do prazo atual, sem perder nenhum.")
 

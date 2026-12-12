@@ -30,4 +30,6 @@ export interface EnderecosDoSite {
   convite(codigo: string): string
   /** A página de continuar ou desistir do cadastro, com a escolha marcada (feature 024, RF-241, RF-242). */
   continuarCadastro(codigo: string, escolha: "continuar" | "desistir"): string
+  /** Feature 034 (RF-352): o "Novo anúncio" em Minha conta. */
+  novoAnuncio(): string
 }

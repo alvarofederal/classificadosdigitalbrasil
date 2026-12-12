@@ -244,6 +244,16 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
+### Avisos que vendem (feature 034)
+
+| ID | Requisito |
+|---|---|
+| RF-350 | "Falta o Pix": quem criou o anúncio e não pagou recebe, uma vez, o e-mail para pagar na tela do anúncio. |
+| RF-351 | "Anúncio parado": no ar há 5 dias ou mais, sem mensagem nos últimos 5 dias, recebe, uma vez por prazo, as visitas e sugestões (baixar o preço, pôr fotos, divulgar). |
+| RF-352 | "Conta sem anúncio": conta confirmada há pelo menos 1 dia, sem anúncio, recebe, uma vez, o convite a escrever, com os dias do banco quando houver. |
+| RF-353 | O aviso de vencimento conta também as mensagens recebidas. |
+| RF-354 | Os avisos saem na rodada diária, junto com o aviso de vencimento. |
+
 ### Visitas do site no Painel (feature 033)
 
 | ID | Requisito |
@@ -435,6 +445,14 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-350 | "Falta o Pix": aguardando pagamento, nunca publicado, criado entre 6 horas e 7 dias atrás. |
+| RN-351 | "Anúncio parado" só com mais de 36 horas até o fim do prazo; não vale para o sem prazo do administrador. |
+| RN-352 | "Conta sem anúncio": anunciante ativo, confirmado entre 1 e 14 dias atrás, sem nenhum anúncio. |
+| RN-353 | Cada aviso sai uma vez (Pix e conta, uma vez; parado, uma vez por prazo); marca antes de enviar e desfaz se falhar. |
+| RN-354 | Conta desativada ou e-mail de teste não recebem, e a marca fica. |
+| RN-355 | No máximo 100 e-mails de cada aviso por rodada. |
+| RN-356 | Só o primeiro nome; o pagamento é sempre pelo site. |
+| RN-357 | Sem servidor de e-mail, nada é enviado nem marcado. |
 | RN-340 | A pessoa é o HMAC da feature 013 (RN-131), com "site" no lugar do anúncio; sem IP guardado. |
 | RN-341 | Não contam robôs, prévias de link, o administrador logado e pedidos de fora do site. |
 | RN-342 | Recarregar a mesma página só conta de novo depois de 30 minutos; no máximo 300 páginas por pessoa no dia. |

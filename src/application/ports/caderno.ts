@@ -70,6 +70,8 @@ export interface AnuncioAVencer {
   titulo: string
   expiraEm: Date
   visualizacoes: number
+  /** Feature 034 (RF-353): mensagens recebidas desde sempre. */
+  mensagens?: number
   dono: { nome: string; email: string; ativo: boolean }
 }
 

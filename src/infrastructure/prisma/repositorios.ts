@@ -326,12 +326,23 @@ export class PrismaAvisosDeVencimentoRepository implements AvisosDeVencimentoRep
         // e o fim atual está no futuro, então a marca diferente dele é sempre anterior a agora.
         OR: [{ avisoDeVencimentoPara: null }, { avisoDeVencimentoPara: { lt: agora } }],
       },
-      select: { id: true, codigo: true, titulo: true, expiraEm: true, visualizacoes: true, usuario: { select: { nome: true, email: true, ativo: true } } },
+      select: {
+        id: true,
+        codigo: true,
+        titulo: true,
+        expiraEm: true,
+        visualizacoes: true,
+        usuario: { select: { nome: true, email: true, ativo: true } },
+        // Feature 034 (RF-353): a carta conta também as mensagens.
+        _count: { select: { mensagens: true } },
+      },
       orderBy: [{ expiraEm: "asc" }, { id: "asc" }],
       take: limite,
     })
     return linhas.flatMap((l) =>
-      l.expiraEm ? [{ id: l.id, codigo: l.codigo, titulo: l.titulo, expiraEm: l.expiraEm, visualizacoes: l.visualizacoes, dono: l.usuario }] : [],
+      l.expiraEm
+        ? [{ id: l.id, codigo: l.codigo, titulo: l.titulo, expiraEm: l.expiraEm, visualizacoes: l.visualizacoes, mensagens: l._count.mensagens, dono: l.usuario }]
+        : [],
     )
   }
 

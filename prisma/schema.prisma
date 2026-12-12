@@ -47,6 +47,7 @@ model Usuario {
   ipDoCadastro      String?   @db.VarChar(64) // RN-176: conexão de onde a conta foi criada
   // Feature 024 (ADR-25): e-mail de continuar ou desistir do cadastro. Só o hash (SHA-256) do link fica no banco (RN-241).
   contatoEnviadoEm  DateTime?
+  avisoSemAnuncioEm DateTime? // feature 034 (RN-353): quando saiu o e-mail "falta o anúncio"
   contatoHash       String?   @unique @db.Char(64)
 
   sessoes         Sessao[]
@@ -243,6 +244,8 @@ model Anuncio {
   resultadoEm           DateTime?
   apagadoEm             DateTime? // feature 018 (RN-185): quando a rodada diária apagou o anúncio
   avisoDeApagarPara     DateTime? // feature 018 (RN-187): o fim de prazo que já teve o e-mail de 7 dias antes de apagar
+  avisoDePixPendenteEm  DateTime? // feature 034 (RN-353): quando saiu o e-mail "falta o Pix"
+  avisoDeParadoPara     DateTime? // feature 034 (RN-353): o fim de prazo que já teve o e-mail de anúncio parado
   criadoEm              DateTime            @default(now())
   atualizadoEm          DateTime            @updatedAt
 
