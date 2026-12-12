@@ -49,4 +49,7 @@
   - *O computador não tem `VISITAS_SEGREDO`, então nada foi gravado, e o Resumo mostrou o aviso de contagem desligada (RN-344).*
   - *O SQL foi conferido com um teste temporário contra o banco local: soma até o limite, "NO_LIMITE" depois dele, pessoas contadas uma vez por período, a série por dia e o primeiro dia.*
   - *Com essas linhas, o Resumo mostrou 2 pessoas e 4, 5 e 6 páginas em hoje, 7 e 30 dias, e o gráfico. As linhas e a sessão de teste foram apagadas.)*
-- [ ] T-385 Publicar com o OK do Álvaro e conferir no ar
+- [x] T-385 Publicar com o OK do Álvaro e conferir no ar *(2026-12-12: "Pode publicar". Enviado às 13h51 (commit `58f6481`). O deploy aplicou a migration `20261211120000_visitas_do_site` ("All migrations have been successfully applied"). No ar:*
+  - *capa, Brasília, Anunciar e Como funciona respondem 200;*
+  - *a Edição da semana mandou o aviso de página para `/api/visitas/site` (204), sem erro no console.*
+  - *O Resumo do Painel pede o login de administrador, e o Claude não entra com a senha do Álvaro. Fica com ele conferir os quadros e, se aparecer "contagem desligada", avisar: falta `VISITAS_SEGREDO` na Vercel. A primeira pessoa contada deve ser a conferência do Claude, pelo navegador do computador dele.)*

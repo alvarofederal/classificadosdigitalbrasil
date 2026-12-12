@@ -51,7 +51,7 @@ A memória do projeto é esta pasta, não a conversa (Art. 7 da constituição).
 | `features/016-codigo-por-email` | Código de 6 números por e-mail no cadastro, na troca de e-mail e no "esqueci a senha" | No ar desde 2026-11-15 |
 | `features/017-banco-de-dias` | Banco de dias: saldo e extrato, presente de boas-vindas, usar dias para publicar e renovar, tabela proporcional | Etapa 1 no ar desde 2026-11-16; etapa 2 (compra pelo Pix) a fazer |
 | `features/018-vencidos-e-mensagens` | Vencidos guardados por 180 dias em Expirados e mensagens por 90; rodada diária que apaga, e-mail 7 dias antes | No ar desde 2026-11-17 |
-| `features/033-visitas-do-site-no-painel` | Contador de visitas do site no Resumo do Painel: hoje, 7 e 30 dias | Feita em 2026-12-11; falta publicar |
+| `features/033-visitas-do-site-no-painel` | Contador de visitas do site no Resumo do Painel: hoje, 7 e 30 dias | No ar desde 2026-12-12, 13h51 |
 | `features/032-anuncio-antes-da-conta` | "Anunciar" sem conta: o editor primeiro, a conta só na hora de publicar | No ar desde 2026-12-09, 19h47 |
 | `features/031-mais-pecas-para-as-redes` | Postagens por seção, índice, dois carrosséis de dicas, cartaz de mural com tiras e panfletos em A4 | No ar desde 2026-12-04, 21h04 |
 | `features/030-pecas-da-marca` | Painel → Divulgação: logos, imagens para Instagram, YouTube, LinkedIn e Facebook, capas dos vídeos e textos prontos | No ar desde 2026-12-01, 23h32 |
