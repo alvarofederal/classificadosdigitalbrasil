@@ -56,4 +56,5 @@
 - [x] T-404 Tela do anúncio na ordem pedida, em Minha conta e no Painel (RF-363, RN-366)
 - [x] T-405 Textos que sobram (RF-364)
 - [x] T-406 Testes, typecheck, build e conferência no navegador, computador e celular (banco local; o envio ao Cloudinary foi simulado, e a primeira foto de verdade fica para a conferência no ar)
-- [ ] T-407 Publicar com o OK do Álvaro
+- [x] T-407 Publicar com o OK do Álvaro (2026-12-15, 10h04; commit `31656ef`, sem migration; os oito passos percorridos no ar, na tela de celular, sem criar anúncio)
+- [ ] T-408 Conferir, no primeiro anúncio de verdade com foto, as fotos da criação no álbum
