@@ -10,6 +10,8 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 import type { NovaFoto } from "@/application/ports/caderno"
 import type { EstadoFormulario } from "@/lib/formularios"
+import { guardarFotos, retirarFotosGuardadas } from "@/lib/fotos-guardadas"
+import { ehFotoAceita, reduzirFoto } from "@/lib/fotos-no-navegador"
 import { urlImagem } from "@/lib/imagens"
 import { cn } from "@/lib/utils"
 
@@ -21,15 +23,25 @@ export interface AcoesDoAlbum {
   remover: (anuncioId: string, fotoId: string) => Promise<EstadoFormulario>
 }
 
-const LADO_MAXIMO = 1600
-const QUALIDADE_JPEG = 0.82
 const LIMITE_BYTES = 10 * 1024 * 1024
-const TIPOS_ACEITOS = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
 
 type Foto = { id: string; url: string }
 type Envio = { nome: string; progresso: number; erro?: string }
 
-export function AlbumFotos({ anuncioId, fotos: iniciais, maximo, acoes }: { anuncioId: string; fotos: Foto[]; maximo: number; acoes: AcoesDoAlbum }) {
+export function AlbumFotos({
+  anuncioId,
+  fotos: iniciais,
+  maximo,
+  acoes,
+  receberGuardadas = false,
+}: {
+  anuncioId: string
+  fotos: Foto[]
+  maximo: number
+  acoes: AcoesDoAlbum
+  /** Feature 035 (RF-362): no anúncio recém-criado, envia as fotos escolhidas na criação. */
+  receberGuardadas?: boolean
+}) {
   const router = useRouter()
   const [fotos, setFotos] = useState(iniciais)
   const [envios, setEnvios] = useState<Envio[]>([])
@@ -39,12 +51,29 @@ export function AlbumFotos({ anuncioId, fotos: iniciais, maximo, acoes }: { anun
 
   useEffect(() => setFotos(iniciais), [iniciais])
 
-  async function enviar(arquivos: File[]) {
+  // RF-362 e RN-363: as fotos da criação saem do navegador e sobem para o álbum; a que falhar volta a ficar guardada.
+  const recebeu = useRef(false)
+  useEffect(() => {
+    if (!receberGuardadas || recebeu.current || maximo <= iniciais.length) return
+    recebeu.current = true
+    void retirarFotosGuardadas().then(async (guardadas) => {
+      if (guardadas.length === 0) return
+      const falharam = await enviar(guardadas, true)
+      if (falharam.length === 0) return
+      await guardarFotos(falharam)
+      toast.error(`${falharam.length === 1 ? "Uma foto não subiu" : `${falharam.length} fotos não subiram`}. Recarregue a página para tentar de novo.`)
+    })
+    // Só na chegada: o envio usa o álbum como veio do servidor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** Devolve as que não subiram. As guardadas já vêm reduzidas. */
+  async function enviar(arquivos: File[], prontas = false): Promise<File[]> {
     const vagas = maximo - fotos.length
-    if (arquivos.length === 0) return
-    const validos = arquivos.filter((a) => !a.type || TIPOS_ACEITOS.includes(a.type)).slice(0, vagas)
+    if (arquivos.length === 0) return []
+    const validos = arquivos.filter(ehFotoAceita).slice(0, vagas)
     if (validos.length < arquivos.length) toast.warning(`Entraram ${validos.length} foto(s). O álbum aceita até ${maximo}, em JPG, PNG, WEBP ou HEIC.`)
-    if (validos.length === 0) return
+    if (validos.length === 0) return []
 
     setEnviando(true)
     setEnvios(validos.map((a) => ({ nome: a.name, progresso: 0 })))
@@ -52,12 +81,13 @@ export function AlbumFotos({ anuncioId, fotos: iniciais, maximo, acoes }: { anun
       const preparo = await acoes.preparar(anuncioId, validos.length)
       if (!preparo.ok || !("assinaturas" in preparo)) {
         toast.error(preparo.mensagem ?? "Não foi possível enviar as fotos.")
-        return
+        setEnvios([])
+        return validos
       }
       const resultados = await Promise.all(
         validos.map(async (arquivo, i) => {
           try {
-            const pronto = await redimensionar(arquivo)
+            const pronto = prontas ? arquivo : await reduzirFoto(arquivo)
             if (pronto.size > LIMITE_BYTES) throw new Error("Arquivo muito grande (máx. 10 MB).")
             const resposta = await enviarComProgresso(preparo.assinaturas[i], pronto, (p) => atualizar(i, { progresso: p }))
             atualizar(i, { progresso: 100 })
@@ -71,11 +101,19 @@ export function AlbumFotos({ anuncioId, fotos: iniciais, maximo, acoes }: { anun
       const enviadas = resultados.filter((r): r is NonNullable<typeof r> => r !== null)
       if (enviadas.length > 0) {
         const registro = await acoes.adicionar(anuncioId, enviadas)
-        if (registro && !registro.ok) toast.error(registro.mensagem)
-        else toast.success(enviadas.length === 1 ? "Foto adicionada ao álbum." : `${enviadas.length} fotos adicionadas ao álbum.`)
+        if (registro && !registro.ok) {
+          toast.error(registro.mensagem)
+          return validos
+        }
+        toast.success(enviadas.length === 1 ? "Foto adicionada ao álbum." : `${enviadas.length} fotos adicionadas ao álbum.`)
         router.refresh()
       }
       if (enviadas.length === validos.length) setTimeout(() => setEnvios([]), 1500)
+      return validos.filter((_, i) => resultados[i] === null)
+    } catch {
+      toast.error("Sem conexão. Tente de novo.")
+      setEnvios([])
+      return validos
     } finally {
       setEnviando(false)
       if (entrada.current) entrada.current.value = ""
@@ -195,23 +233,6 @@ function BotaoIcone({ rotulo, onClick, desabilitado, perigo, children }: { rotul
       {children}
     </button>
   )
-}
-
-/** Lado maior ≤ 1600 px em JPEG. Se o navegador não decodifica o formato (HEIC fora do Safari), envia o original. */
-async function redimensionar(arquivo: File): Promise<Blob> {
-  try {
-    const imagem = await createImageBitmap(arquivo, { imageOrientation: "from-image" })
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(imagem.width, imagem.height))
-    const canvas = document.createElement("canvas")
-    canvas.width = Math.round(imagem.width * escala)
-    canvas.height = Math.round(imagem.height * escala)
-    canvas.getContext("2d")!.drawImage(imagem, 0, 0, canvas.width, canvas.height)
-    imagem.close()
-    const blob = await new Promise<Blob | null>((resolver) => canvas.toBlob(resolver, "image/jpeg", QUALIDADE_JPEG))
-    return blob ?? arquivo
-  } catch {
-    return arquivo
-  }
 }
 
 type RespostaCloudinary = { secure_url: string; public_id: string }

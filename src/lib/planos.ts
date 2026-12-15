@@ -16,6 +16,16 @@ export const NOMES_DOS_PLANOS: Record<CodigoDoPlano, string> = {
   VITRINE: "Vitrine",
 }
 
+/** Feature 035 (RF-364): na escolha do plano, só o que muda de um para outro. */
+export function diferencaDoPlano(plano: Plano): string {
+  const recursos = RECURSOS_DO_PLANO[plano.codigo]
+  return [
+    plano.maxFotos === 0 ? "Sem fotos" : plano.maxFotos === 1 ? "1 foto" : `Até ${plano.maxFotos} fotos`,
+    ...(recursos.destaque ? ["Moldura de destaque"] : []),
+    ...(recursos.vitrine ? ["Topo da seção"] : []),
+  ].join(" · ")
+}
+
 /** O que o plano garante, em palavras, além da descrição editável. */
 export function vantagensDoPlano(plano: Plano): string[] {
   const recursos = RECURSOS_DO_PLANO[plano.codigo]

@@ -1,4 +1,4 @@
-// APRESENTAÇÃO — novo anúncio (RF-10, RF-52). Cidade e seção podem vir do link "Anunciar aqui".
+// APRESENTAÇÃO — novo anúncio, em passos (RF-10, RF-52; feature 035: RF-360). Cidade e seção podem vir do link "Anunciar aqui".
 
 import type { Metadata } from "next"
 import { Faixa } from "@/components/jornal/pecas"
@@ -9,7 +9,7 @@ import { reaisParaCampo } from "@/lib/formatadores"
 import { parametro } from "@/lib/formularios"
 import { rascunhoGuardado } from "@/lib/rascunho-cookie"
 import { exigirPerfil } from "@/lib/sessao"
-import { EditorAnuncio } from "../../_componentes/editor-anuncio"
+import { NovoAnuncioEmPassos } from "../../_componentes/novo-anuncio-em-passos"
 import { criarAnuncioAction } from "../../actions"
 
 export const metadata: Metadata = { title: "Novo anúncio", robots: { index: false } }
@@ -43,17 +43,13 @@ export default async function NovoAnuncio({ searchParams }: { searchParams: Prom
   return (
     <div className="flex flex-col gap-5">
       <Faixa como="h1">Novo anúncio</Faixa>
-      {guardado && (
-        <p role="status" className="border-2 border-tinta px-3 py-2 text-sm">
-          Este é o anúncio que você escreveu antes de entrar. Confira e publique: gere o Pix ou, se tiver, use os dias do seu banco.
-        </p>
-      )}
-      <EditorAnuncio
+      <NovoAnuncioEmPassos
         acao={criarAnuncioAction}
         categorias={categorias}
         planos={planos}
-        planoAtual={plano?.codigo}
+        planoAtual={plano?.codigo ?? "SIMPLES"}
         diasAtual={dias}
+        comFotosGuardadas={guardado !== null}
         iniciais={{
           categoriaId: categoria?.id ?? "",
           uf: cidade?.uf ?? "",
@@ -63,15 +59,9 @@ export default async function NovoAnuncio({ searchParams }: { searchParams: Prom
           preco: guardado ? reaisParaCampo(guardado.precoCentavos) : "",
           estilo: guardado?.estilo ?? ESTILO_PADRAO,
         }}
-        textoDoBotao="Salvar e gerar o Pix"
         banco={banco}
-        textoDoBotaoComBanco="Salvar e pôr no caderno"
-        avisoComBanco="Ao salvar, o anúncio entra no caderno na hora, com os dias do banco, sem Pix. Depois você pode subir as fotos do álbum."
-        aviso={
-          c.pixAutomatico
-            ? "Ao salvar, geramos o Pix. Assim que ele for pago, o anúncio entra no caderno sozinho. Depois você pode subir as fotos do álbum."
-            : "Ao salvar, geramos o Pix. O anúncio entra no caderno quando o pagamento for confirmado. Depois você pode subir as fotos do álbum."
-        }
+        textoDoBotao="Gerar o Pix"
+        textoDoBotaoComBanco="Pôr no caderno"
       />
     </div>
   )

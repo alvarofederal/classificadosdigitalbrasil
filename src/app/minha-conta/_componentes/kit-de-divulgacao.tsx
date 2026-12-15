@@ -15,11 +15,11 @@ export function KitDeDivulgacao({ codigo, texto }: { codigo: string; texto: stri
   const [podeCompartilharArquivo, setPodeCompartilharArquivo] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const [enviando, setEnviando] = useState<Formato | null>(null)
-  const imagens: Array<{ formato: Formato; rotulo: string; dica: string; url: string }> = [
-    { formato: "status", rotulo: "Imagem para o status", dica: "Vertical, do tamanho da tela do celular.", url: `/imagem/${codigo}/status.png` },
-    { formato: "quadrado", rotulo: "Imagem para grupos e redes", dica: "Quadrada, para grupos, Facebook e Instagram.", url: `/imagem/${codigo}/quadrado.png` },
+  const imagens: Array<{ formato: Formato; rotulo: string; url: string }> = [
+    { formato: "status", rotulo: "Imagem para o status", url: `/imagem/${codigo}/status.png` },
+    { formato: "quadrado", rotulo: "Imagem para grupos e redes", url: `/imagem/${codigo}/quadrado.png` },
     // Feature 022 (RF-223): o QR Code sozinho, para panfleto, cardápio, cartão ou adesivo.
-    { formato: "qrcode", rotulo: "QR Code do anúncio", dica: "Para pôr no seu panfleto, cartão ou adesivo: a câmera do celular abre o anúncio.", url: `/imagem/${codigo}/qrcode.png` },
+    { formato: "qrcode", rotulo: "QR Code do anúncio", url: `/imagem/${codigo}/qrcode.png` },
   ]
 
   // RF-203: só oferece "compartilhar com a imagem" no aparelho que aceita arquivo no compartilhar.
@@ -63,7 +63,7 @@ export function KitDeDivulgacao({ codigo, texto }: { codigo: string; texto: stri
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {imagens.map((imagem) => (
           <figure key={imagem.formato} className="flex flex-col gap-2 border border-fio p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,9 +79,7 @@ export function KitDeDivulgacao({ codigo, texto }: { codigo: string; texto: stri
                     : "mx-auto h-72 w-72 max-w-full border border-tinta object-contain"
               }
             />
-            <figcaption className="text-sm">
-              <strong>{imagem.rotulo}.</strong> {imagem.dica}
-            </figcaption>
+            <figcaption className="rotulo">{imagem.rotulo}</figcaption>
             <div className="flex flex-wrap gap-2">
               {podeCompartilharArquivo && imagem.formato !== "qrcode" && (
                 <button type="button" className="botao botao-pequeno" disabled={enviando !== null} onClick={() => compartilhar(imagem.formato, imagem.url)}>
@@ -117,13 +115,6 @@ export function KitDeDivulgacao({ codigo, texto }: { codigo: string; texto: stri
           </Link>
         </div>
       </div>
-
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-        <li>Poste a imagem no status do WhatsApp e cole o texto na legenda: o link leva às fotos e à mensagem.</li>
-        <li>Nos grupos de compra e venda da sua cidade, siga a regra de cada grupo e mande a imagem quadrada com o texto.</li>
-        <li>Imprima o cartaz e cole no vidro do carro, no mural do prédio, da igreja ou da padaria.</li>
-        <li>Quem responde pelo site não vê o seu telefone: você decide se passa o número.</li>
-      </ul>
     </div>
   )
 }

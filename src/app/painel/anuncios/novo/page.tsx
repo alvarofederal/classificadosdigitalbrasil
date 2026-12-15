@@ -1,11 +1,11 @@
-// APRESENTAÇÃO — o anúncio do administrador: de graça, sem prazo e em qualquer plano (feature 025: RF-260, RN-260).
+// APRESENTAÇÃO — o anúncio do administrador: de graça, sem prazo e em qualquer plano (feature 025: RF-260, RN-260), em passos (feature 035).
 
 import type { Metadata } from "next"
 import { Faixa } from "@/components/jornal/pecas"
 import { ESTILO_PADRAO } from "@/domain/anuncio/anuncio"
 import { container } from "@/infrastructure/container"
 import { exigirPerfil } from "@/lib/sessao"
-import { EditorAnuncio } from "../../../minha-conta/_componentes/editor-anuncio"
+import { NovoAnuncioEmPassos } from "../../../minha-conta/_componentes/novo-anuncio-em-passos"
 import { criarAnuncioDoAdminAction } from "../../actions"
 
 export const metadata: Metadata = { title: "Novo anúncio", robots: { index: false } }
@@ -24,11 +24,11 @@ export default async function NovoAnuncioDoAdministrador() {
   return (
     <div className="flex flex-col gap-5">
       <Faixa como="h1">Novo anúncio</Faixa>
-      <p className="text-sm">Anúncio da sua conta: sem limite, sem Pix e sem prazo. Ele fica no caderno até você desativar ou remover.</p>
-      <EditorAnuncio
+      <NovoAnuncioEmPassos
         acao={criarAnuncioDoAdminAction}
         categorias={categorias}
-        planosSemCobranca={planos.map((p) => ({ codigo: p.codigo, nome: p.nome }))}
+        planos={planos}
+        semCobranca
         planoAtual="SIMPLES"
         iniciais={{
           categoriaId: "",
@@ -39,8 +39,8 @@ export default async function NovoAnuncioDoAdministrador() {
           preco: "",
           estilo: ESTILO_PADRAO,
         }}
-        textoDoBotao="Salvar e pôr no caderno"
-        aviso="Ao salvar, o anúncio entra no caderno na hora. Depois você sobe as fotos na tela dele."
+        textoDoBotao="Pôr no caderno"
+        avisoNoFim="Sem Pix e sem prazo: fica no caderno até você desativar ou remover."
       />
     </div>
   )

@@ -43,6 +43,7 @@ export function SeletorLocalidade({
   rotuloCidade = "Cidade",
   textoTodasCidades,
   className,
+  grande,
 }: {
   nomeUf?: string
   nomeCidade?: string
@@ -57,6 +58,8 @@ export function SeletorLocalidade({
   /** Quando informado, a cidade é opcional e esta é a opção vazia (filtros do painel). */
   textoTodasCidades?: string
   className?: string
+  /** Campo grande, na criação em passos (feature 035). */
+  grande?: boolean
 }) {
   const [uf, setUf] = useState(ufInicial)
   const [codigo, setCodigo] = useState(cidadeInicial ? String(cidadeInicial) : "")
@@ -88,9 +91,9 @@ export function SeletorLocalidade({
   }
 
   return (
-    <div className={cn("grid grid-cols-[6rem_minmax(0,1fr)] gap-3", className)}>
+    <div className={cn("grid gap-3", grande ? "grid-cols-[5.5rem_minmax(0,1fr)]" : "grid-cols-[6rem_minmax(0,1fr)]", className)}>
       <Campo rotulo={rotuloUf} nome={nomeUf} erro={erroUf} obrigatorio={obrigatorio}>
-        <select {...aria(nomeUf, erroUf)} className="campo" value={uf} onChange={(e) => escolherUf(e.target.value)}>
+        <select {...aria(nomeUf, erroUf)} className={cn("campo", grande && "campo-grande")} value={uf} onChange={(e) => escolherUf(e.target.value)}>
           <option value="">UF</option>
           {SIGLAS_UF.map((sigla) => (
             <option key={sigla} value={sigla} title={UFS[sigla]} aria-label={UFS[sigla]}>
@@ -102,7 +105,7 @@ export function SeletorLocalidade({
       <Campo rotulo={rotuloCidade} nome={nomeCidade} erro={erroCidade} obrigatorio={obrigatorio}>
         <select
           {...aria(nomeCidade, erroCidade)}
-          className="campo"
+          className={cn("campo", grande && "campo-grande")}
           value={codigo}
           disabled={!uf || carregando}
           onChange={(e) => escolherCidade(e.target.value)}

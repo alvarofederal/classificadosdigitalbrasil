@@ -1,13 +1,13 @@
 "use client"
 
 // APRESENTAÇÃO — escolha de plano e período com o valor à vista (features 003 e 009: RF-52, RN-56) e, para quem tem saldo,
-// a escolha entre Pix e dias do banco (feature 017: RF-172, RF-173; RN-171, RN-172).
+// a escolha entre Pix e dias do banco (feature 017: RF-172, RF-173; RN-171, RN-172). Textos enxutos na feature 035 (RF-364).
 
 import { useEffect, useState } from "react"
-import { MINIMO_PARA_PUBLICAR, NOMES_DOS_TIPOS_DE_DIA, type SaldoDoBanco, TIPOS_DE_DIA, type TipoDeDia, diasPorExtenso, totalDeDias } from "@/domain/banco/banco-de-dias"
+import { MINIMO_PARA_PUBLICAR, NOMES_DOS_TIPOS_DE_DIA, type SaldoDoBanco, TIPOS_DE_DIA, type TipoDeDia, totalDeDias } from "@/domain/banco/banco-de-dias"
 import { type Periodo, type Plano, RECURSOS_DO_PLANO, periodosDoPlano, valorDoPeriodo } from "@/domain/plano/plano"
 import { formatarReais } from "@/lib/formatadores"
-import { NOMES_DOS_PLANOS, vantagensDoPlano } from "@/lib/planos"
+import { NOMES_DOS_PLANOS, diferencaDoPlano, precoInicial } from "@/lib/planos"
 import { cn } from "@/lib/utils"
 
 export type FormaDePagamento = "PIX" | "BANCO"
@@ -22,7 +22,7 @@ export function EscolhaDePlano({
   erroDias,
   banco,
   prazoAtual,
-  aoMudarForma,
+  aoMudarEscolha,
 }: {
   planos: Plano[]
   plano: string
@@ -35,7 +35,8 @@ export function EscolhaDePlano({
   banco?: SaldoDoBanco
   /** Anúncio ainda em prazo (no ar ou desativado): aceita a partir de 1 dia, e Com foto só recebe dias com foto (RN-171, RN-172). */
   prazoAtual?: { planoCodigo: string } | null
-  aoMudarForma?: (forma: FormaDePagamento) => void
+  /** A forma e o plano que valem de fato: no banco, o plano é o do tipo de dia. */
+  aoMudarEscolha?: (forma: FormaDePagamento, plano: string) => void
 }) {
   const minimo = prazoAtual ? 1 : MINIMO_PARA_PUBLICAR
   const tiposQueServem = banco ? TIPOS_DE_DIA.filter((t) => banco[t] >= minimo && !(prazoAtual?.planoCodigo === "FOTOS" && t === "SIMPLES")) : []
@@ -54,7 +55,6 @@ export function EscolhaDePlano({
 
   const escolhido = planos.find((p) => p.codigo === plano)
   const periodos = escolhido ? periodosDoPlano(escolhido) : []
-  const valor = escolhido ? valorDoPeriodo(escolhido, dias) : null
 
   function escolherPlano(codigo: string) {
     aoMudarPlano(codigo)
@@ -67,24 +67,25 @@ export function EscolhaDePlano({
   }
 
   const usandoBanco = forma === "BANCO" && banco !== undefined && tiposQueServem.length > 0
-  // Quem usa o componente (o botão do formulário) acompanha a forma que vale de fato.
+  const planoQueVale = usandoBanco ? tipo : plano
+  // Quem usa o componente (o botão do formulário e a prévia) acompanha o que vale de fato.
   useEffect(() => {
-    aoMudarForma?.(usandoBanco ? "BANCO" : "PIX")
-  }, [usandoBanco, aoMudarForma])
+    aoMudarEscolha?.(usandoBanco ? "BANCO" : "PIX", planoQueVale)
+  }, [usandoBanco, planoQueVale, aoMudarEscolha])
 
   return (
-    <fieldset className="flex flex-col gap-3 border border-fio p-4">
-      <legend className="rotulo px-1">{usandoBanco ? "Dias do banco" : "Plano e período"}</legend>
+    <fieldset className="flex min-w-0 flex-col gap-4">
+      <legend className="sr-only">Plano e pagamento</legend>
       <input type="hidden" name="forma" value={usandoBanco ? "BANCO" : "PIX"} />
-      <input type="hidden" name="planoCodigo" value={usandoBanco ? tipo : plano} />
+      <input type="hidden" name="planoCodigo" value={planoQueVale} />
       <input type="hidden" name="dias" value={usandoBanco ? diasDoBanco : dias} />
 
       {banco && totalDeDias(banco) > 0 && (
         <div role="radiogroup" aria-label="Como pagar" className="grid gap-2 sm:grid-cols-2">
           {(
             [
-              ["BANCO", "Usar dias do banco", `Você tem ${diasPorExtenso(banco.SIMPLES, "SIMPLES")} e ${diasPorExtenso(banco.FOTOS, "FOTOS")}.`],
-              ["PIX", "Pagar com Pix", "Escolha o plano e o período; o anúncio entra no caderno quando o Pix for pago."],
+              ["BANCO", "Usar dias do banco", "Sem pagar nada"],
+              ["PIX", "Pagar com Pix", `A partir de ${precoInicial(planos)}`],
             ] as const
           ).map(([valorForma, titulo, explicacao]) => {
             const desabilitado = valorForma === "BANCO" && tiposQueServem.length === 0
@@ -130,9 +131,7 @@ export function EscolhaDePlano({
                 className={cn("flex flex-col items-start gap-0.5 border p-3 text-left", tipo === t ? "border-tinta bg-tinta text-white" : "border-fio hover:bg-papel-escuro")}
               >
                 <span className="font-titulo font-bold uppercase">{NOMES_DOS_TIPOS_DE_DIA[t].plural}</span>
-                <span className={cn("text-xs leading-snug", tipo === t ? "text-white/85" : "text-tinta-suave")}>
-                  Plano {NOMES_DOS_PLANOS[t]} · você tem {banco[t]}
-                </span>
+                <span className={cn("text-xs leading-snug", tipo === t ? "text-white/85" : "text-tinta-suave")}>Você tem {banco[t]}</span>
               </button>
             ))}
           </div>
@@ -158,13 +157,6 @@ export function EscolhaDePlano({
           </div>
           {erroDias && <p className="text-sm text-perigo">{erroDias}</p>}
           {erroPlano && <p className="text-sm text-perigo">{erroPlano}</p>}
-          <p className="text-sm">
-            {prazoAtual ? "O anúncio ganha mais" : "O anúncio fica"}{" "}
-            <strong>
-              {diasDoBanco} {diasDoBanco === 1 ? "dia" : "dias"}
-            </strong>{" "}
-            no caderno, no plano {NOMES_DOS_PLANOS[tipo]}, sem pagar nada. Ficam {diasPorExtenso(Math.max(0, banco[tipo] - diasDoBanco), tipo)} no banco.
-          </p>
         </>
       ) : (
         <>
@@ -189,7 +181,7 @@ export function EscolhaDePlano({
                     <span className="font-titulo font-bold uppercase">{p.nome}</span>
                     {primeiro && <span className="font-titulo text-sm">a partir de {formatarReais(valorDoPeriodo(p, primeiro)!)}</span>}
                   </span>
-                  <span className={cn("text-xs leading-snug", ativo ? "text-white/85" : "text-tinta-suave")}>{vantagensDoPlano(p).join(" · ")}</span>
+                  <span className={cn("text-xs leading-snug", ativo ? "text-white/85" : "text-tinta-suave")}>{diferencaDoPlano(p)}</span>
                 </button>
               )
             })}
@@ -213,11 +205,6 @@ export function EscolhaDePlano({
           </div>
           {erroDias && <p className="text-sm text-perigo">{erroDias}</p>}
 
-          {escolhido && valor !== null && (
-            <p className="text-sm">
-              Total: <strong>{formatarReais(valor)}</strong> por {dias} dias no plano {escolhido.nome}.
-            </p>
-          )}
         </>
       )}
     </fieldset>

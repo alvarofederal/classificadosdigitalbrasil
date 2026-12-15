@@ -14,9 +14,9 @@ export async function CobrancaPixCartao({ cobranca, anuncioId }: { cobranca: Cob
 
   return (
     <section aria-labelledby="titulo-pix" className="border-2 border-tinta bg-white p-4">
-      <h2 id="titulo-pix" className="font-titulo text-lg font-bold uppercase tracking-wide">
-        Pagamento: {formatarReais(cobranca.valorCentavos)} · plano {plano}, {plural(cobranca.dias, "dia", "dias")}
-      </h2>
+      <h3 id="titulo-pix" className="font-titulo text-lg font-bold uppercase tracking-wide">
+        Pix de {formatarReais(cobranca.valorCentavos)} · {plano}, {plural(cobranca.dias, "dia", "dias")}
+      </h3>
       {qr && cobranca.copiaECola ? (
         <div className="mt-3 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
           {/* eslint-disable-next-line @next/next/no-img-element */}

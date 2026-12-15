@@ -8,8 +8,8 @@ import type { Perfil } from "@/domain/usuario/usuario"
 
 export const COOKIE_DO_RASCUNHO = "cdb_rascunho"
 
-/** RN-332: o anúncio guardado vale por 3 dias. */
-export const DIAS_DO_RASCUNHO = 3
+/** RN-332: o anúncio guardado vale por 3 dias; as fotos escolhidas, o mesmo (RN-363). */
+export { DIAS_DO_RASCUNHO } from "@/domain/anuncio/passos"
 
 /** RF-332: depois da conta, a pessoa volta ao anúncio preenchido. */
 export const NOVO_COM_RASCUNHO = "/minha-conta/anuncios/novo?rascunho=1"

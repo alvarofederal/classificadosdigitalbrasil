@@ -244,6 +244,16 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
 
+### Anúncio em passos e telas limpas (feature 035)
+
+| ID | Requisito |
+|---|---|
+| RF-360 | Criar anúncio é em passos, um assunto por tela, com o campo grande: seção, cidade, título, texto, preço, formatação, fotos e publicar (plano e pagamento). A tela mostra em que passo a pessoa está. Vale para "Anunciar" sem conta, "Novo anúncio" e "Novo anúncio" do Painel. |
+| RF-361 | "Continuar" e "Voltar" andam pelos passos; a tecla Enter e o botão de voltar do celular ou do navegador também. Nada do que foi escrito se perde ao voltar. |
+| RF-362 | As fotos são escolhidas na criação, antes do pagamento, e sobem sozinhas para o álbum quando o anúncio é criado. |
+| RF-363 | A tela do anúncio segue a ordem pedida: Visitas, Texto e formatação, Álbum de fotos, Mensagens recebidas, Divulgar e Pagamento. Cada parte abre e fecha, com o resumo ao lado do nome (quantas fotos, quantas mensagens). Vale em Minha conta e no Painel. |
+| RF-364 | Os textos de explicação que repetem o que o botão ou o campo já diz saem da criação, da tela do anúncio, da escolha do plano e do kit de divulgação. |
+
 ### Avisos que vendem (feature 034)
 
 | ID | Requisito |
@@ -445,6 +455,13 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-360 | Cada passo confere só o que é dele, com as mesmas regras do anúncio (RN-10): com erro, a pessoa não avança. A conferência que vale continua no servidor, ao publicar; se ele recusar um campo, a tela volta ao passo do campo. |
+| RN-361 | A criação começa no primeiro passo que falta preencher. Quem vem de "Anunciar aqui", com seção e cidade, começa no título; quem volta com o anúncio guardado (feature 032) começa em "publicar". |
+| RN-362 | Preço, formatação e fotos são opcionais. |
+| RN-363 | As fotos escolhidas antes de o anúncio existir ficam só neste aparelho, por até 3 dias, como o anúncio guardado (RN-332). Saem daqui quando sobem para o álbum. |
+| RN-364 | Escolher foto marca o plano com foto, e o passo das fotos diz o preço antes da escolha. A pessoa pode trocar o plano; num plano sem foto, a tela avisa que as fotos ficam de fora. |
+| RN-365 | Ao mudar de passo, um segundo toque no mesmo lugar não publica o anúncio. |
+| RN-366 | Na tela do anúncio, abre sozinho o que a pessoa precisa ver: o pagamento, quando o anúncio espera o Pix ou venceu; as mensagens, quando há mensagem nova; as visitas, quando o prazo está correndo. O link que aponta para uma parte (dos e-mails e da lista) abre essa parte. Logo depois de criar, as visitas não aparecem. |
 | RN-350 | "Falta o Pix": aguardando pagamento, nunca publicado, criado entre 6 horas e 7 dias atrás. |
 | RN-351 | "Anúncio parado" só com mais de 36 horas até o fim do prazo; não vale para o sem prazo do administrador. |
 | RN-352 | "Conta sem anúncio": anunciante ativo, confirmado entre 1 e 14 dias atrás, sem nenhum anúncio. |

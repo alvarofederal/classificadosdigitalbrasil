@@ -45,10 +45,10 @@ function Numero({ valor, rotulo }: { valor: number | null; rotulo: string }) {
 }
 
 /**
- * RF-132 e RF-133: a seção completa na tela do anúncio. `publicadoEm` decide o aviso de que pessoas, dias e
+ * RF-132 e RF-133: as visitas na tela do anúncio, dentro da parte "Visitas" (feature 035). `publicadoEm` decide o aviso de que pessoas, dias e
  * cidades só contam desde esta entrega (RN-136).
  */
-export function SecaoDeVisitas({ detalhe, publicadoEm, deQuem }: { detalhe: DetalheDasVisitas; publicadoEm: Date | null; deQuem: "dono" | "admin" }) {
+export function DetalheDeVisitas({ detalhe, publicadoEm, deQuem }: { detalhe: DetalheDasVisitas; publicadoEm: Date | null; deQuem: "dono" | "admin" }) {
   const { resumo, cidades } = detalhe
   const comPessoas = resumo.pessoas !== null
   const diasComVisita = [...resumo.dias].reverse().filter((d) => d.visitas > 0)
@@ -56,11 +56,7 @@ export function SecaoDeVisitas({ detalhe, publicadoEm, deQuem }: { detalhe: Deta
   const antesDaContagem = publicadoEm !== null && diaDeBrasilia(publicadoEm) < INICIO_DA_CONTAGEM_POR_PESSOA
 
   return (
-    <section aria-labelledby="titulo-visitas" className="flex flex-col gap-4">
-      <h2 id="titulo-visitas" className="border-b-2 border-tinta pb-1 font-titulo text-lg font-bold uppercase">
-        Visitas
-      </h2>
-
+    <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Numero rotulo="Visitas" valor={resumo.visitas} />
         <Numero rotulo="Pessoas" valor={resumo.pessoas} />
@@ -126,14 +122,17 @@ export function SecaoDeVisitas({ detalhe, publicadoEm, deQuem }: { detalhe: Deta
         </div>
       )}
 
-      <div className="flex flex-col gap-1 text-xs text-tinta-suave">
-        <p>
-          Não contam {deQuem === "dono" ? "as suas próprias visitas" : "as visitas do dono"}, as do administrador, robôs de busca e prévias de link (como a do WhatsApp).
-          {comPessoas && " A mesma conexão de internet com o mesmo aparelho conta como uma pessoa."}
-        </p>
-        {comPessoas && <p>A cidade é a aproximada da conexão de internet. No celular, costuma aparecer a cidade da operadora. O site não guarda o endereço IP de ninguém.</p>}
-        {antesDaContagem && <p>Pessoas, dias e cidades contam desde {diaEMesEAno(INICIO_DA_CONTAGEM_POR_PESSOA)}; o total de visitas inclui as de antes.</p>}
-      </div>
-    </section>
+      <details className="text-xs text-tinta-suave">
+        <summary className="cursor-pointer font-titulo uppercase tracking-wider">Como contamos</summary>
+        <div className="mt-2 flex flex-col gap-1">
+          <p>
+            Não contam {deQuem === "dono" ? "as suas próprias visitas" : "as visitas do dono"}, as do administrador, robôs de busca e prévias de link (como a do WhatsApp).
+            {comPessoas && " A mesma conexão de internet com o mesmo aparelho conta como uma pessoa."}
+          </p>
+          {comPessoas && <p>A cidade é a aproximada da conexão de internet. No celular, costuma aparecer a cidade da operadora. O site não guarda o endereço IP de ninguém.</p>}
+          {antesDaContagem && <p>Pessoas, dias e cidades contam desde {diaEMesEAno(INICIO_DA_CONTAGEM_POR_PESSOA)}; o total de visitas inclui as de antes.</p>}
+        </div>
+      </details>
+    </div>
   )
 }

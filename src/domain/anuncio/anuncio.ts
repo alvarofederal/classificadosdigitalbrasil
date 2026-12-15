@@ -83,7 +83,7 @@ export function normalizarConteudo(conteudo: ConteudoDoAnuncio): ConteudoDoAnunc
 
 export function validarConteudo(conteudo: ConteudoDoAnuncio): ErrosDeCampo {
   const erros: ErrosDeCampo = {}
-  if (!conteudo.categoriaId) erros.categoriaId = "Escolha a categoria."
+  if (!conteudo.categoriaId) erros.categoriaId = "Escolha a seção."
   if (!ehUF(conteudo.uf)) erros.uf = "Escolha o estado."
   if (!Number.isInteger(conteudo.cidadeCodigo) || conteudo.cidadeCodigo <= 0) erros.cidadeCodigo = "Escolha a cidade."
   validarTamanho(conteudo.titulo, "titulo", "o título", { min: LIMITES_DO_ANUNCIO.tituloMin, max: LIMITES_DO_ANUNCIO.tituloMax }, erros)

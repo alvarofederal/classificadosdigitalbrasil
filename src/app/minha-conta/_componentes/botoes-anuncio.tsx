@@ -62,7 +62,7 @@ export function RenovarComPlano({
         aoMudarDias={setDias}
         banco={banco}
         prazoAtual={prazoAtual}
-        aoMudarForma={setForma}
+        aoMudarEscolha={setForma}
         erroPlano={erros?.planoCodigo}
         erroDias={erros?.dias}
       />

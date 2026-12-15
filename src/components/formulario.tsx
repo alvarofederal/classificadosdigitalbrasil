@@ -15,6 +15,8 @@ export function useFormularioAcao(
   opcoes: {
     aoSucesso?: (estado: NonNullable<EstadoFormulario>, form: HTMLFormElement | null) => void
     avisarSucesso?: boolean
+    /** Roda no navegador antes de enviar (feature 035: guardar as fotos escolhidas). */
+    antes?: () => Promise<void>
   } = {},
 ) {
   const [estado, setEstado] = useState<EstadoFormulario>(null)
@@ -25,6 +27,7 @@ export function useFormularioAcao(
     evento.preventDefault()
     const formData = new FormData(evento.currentTarget)
     iniciar(async () => {
+      await opcoes.antes?.()
       const resultado = await acao(formData)
       setEstado(resultado)
       if (!resultado) return
@@ -54,6 +57,7 @@ export function Campo({
   dica,
   className,
   obrigatorio,
+  rotuloEscondido,
   children,
 }: {
   rotulo: string
@@ -62,11 +66,13 @@ export function Campo({
   dica?: ReactNode
   className?: string
   obrigatorio?: boolean
+  /** Para a tela que já faz a pergunta em letra grande: o rótulo fica só para o leitor de tela (feature 035). */
+  rotuloEscondido?: boolean
   children: ReactNode
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={nome} className="rotulo">
+      <label htmlFor={nome} className={rotuloEscondido ? "sr-only" : "rotulo"}>
         {rotulo}
         {obrigatorio && (
           <span className="ml-0.5 text-perigo" aria-hidden>

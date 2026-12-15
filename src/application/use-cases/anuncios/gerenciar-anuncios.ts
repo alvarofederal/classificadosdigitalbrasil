@@ -43,7 +43,7 @@ export async function validarComCatalogos(
   if (!erros.categoriaId) {
     const categoria = await categorias.buscarPorId(conteudo.categoriaId)
     // Categoria desativada continua valendo para quem já anunciava nela (RN-31).
-    if (!categoria || (!categoria.ativa && categoria.id !== categoriaAtual)) erros.categoriaId = "Escolha uma categoria disponível."
+    if (!categoria || (!categoria.ativa && categoria.id !== categoriaAtual)) erros.categoriaId = "Escolha uma seção disponível."
   }
   return erros
 }

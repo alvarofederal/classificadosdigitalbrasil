@@ -45,7 +45,6 @@ export function FechouNegocio({
       <h2 id="titulo-fechou-negocio" className="font-titulo text-lg font-bold uppercase">
         Fechou negócio?
       </h2>
-      <p className="text-sm">Conte pra gente se vendeu, alugou ou conseguiu o cliente. A resposta ajuda a melhorar o caderno e pode ser mudada depois.</p>
       <div role="radiogroup" aria-label="Fechou negócio?" className="flex flex-wrap gap-2">
         {(Object.keys(RESULTADOS_DO_ANUNCIO) as ResultadoDoAnuncio[]).map((chave) => {
           const marcado = resultado === chave
