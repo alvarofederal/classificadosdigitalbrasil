@@ -1,6 +1,6 @@
 # 035 · Anúncio em passos e telas limpas
 
-*Pedido do Álvaro em 2026-12-15. Entra antes do "destacar agora", que passa a ser a 036; o score e a ordem por giro passam a ser a 037.*
+*Pedido do Álvaro em 2026-12-15. Entra antes do "destacar agora", que passou depois a ser a 037; o score e a ordem por giro, a 038 (a 036 é Meus anúncios em lista).*
 
 ## Spec
 

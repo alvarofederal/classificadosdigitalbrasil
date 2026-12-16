@@ -1,39 +1,12 @@
-// APRESENTAÇÃO — visitas do anúncio para o dono e o administrador (feature 013: RF-131 a RF-133, RN-132, RN-136).
+// APRESENTAÇÃO — visitas do anúncio para o dono e o administrador (feature 013: RF-132 e RF-133, RN-132, RN-136).
 
-import { Eye } from "lucide-react"
 import type { DetalheDasVisitas } from "@/application/use-cases/anuncios/visitas"
-import { DIAS_NO_GRAFICO_DO_ANUNCIO, INICIO_DA_CONTAGEM_POR_PESSOA, type ResumoDeVisitas, diaDeBrasilia } from "@/domain/anuncio/visitas"
+import { DIAS_NO_GRAFICO_DO_ANUNCIO, INICIO_DA_CONTAGEM_POR_PESSOA, diaDeBrasilia } from "@/domain/anuncio/visitas"
 import { plural } from "@/lib/formatadores"
 import { GraficoDeVisitas } from "./grafico-de-visitas"
 
 const NUMERO = new Intl.NumberFormat("pt-BR")
 const diaEMesEAno = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}`
-
-/** RF-131: a linha de visitas de cada anúncio na lista de Minha conta. */
-export function VisitasNaLista({ resumo }: { resumo: ResumoDeVisitas }) {
-  return (
-    <div className="flex items-end justify-between gap-3 border-t border-fio/25 pt-2">
-      <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
-        <Eye className="size-4" aria-hidden />
-        <span>
-          <strong>{NUMERO.format(resumo.visitas)}</strong> {resumo.visitas === 1 ? "visita" : "visitas"}
-        </span>
-        {resumo.pessoas !== null && (
-          <span>
-            · <strong>{NUMERO.format(resumo.pessoas)}</strong> {resumo.pessoas === 1 ? "pessoa" : "pessoas"}
-          </span>
-        )}
-        <span>
-          · <strong>{NUMERO.format(resumo.hoje.visitas)}</strong> hoje
-        </span>
-      </p>
-      <div className="w-24 shrink-0">
-        <GraficoDeVisitas dias={resumo.dias} maiorDia={resumo.maiorDia} altura={28} rotulo="Visitas nos últimos 7 dias" comPessoas={resumo.pessoas !== null} />
-        <p className="mt-0.5 text-right font-titulo text-[10px] uppercase tracking-wider text-tinta-suave">Últimos 7 dias</p>
-      </div>
-    </div>
-  )
-}
 
 function Numero({ valor, rotulo }: { valor: number | null; rotulo: string }) {
   return (

@@ -22,7 +22,7 @@ export default async function BancoDeDias() {
   return (
     <div className="flex flex-col gap-5">
       <Faixa como="h1">Banco de dias</Faixa>
-      <CaixaDoBanco saldo={saldo} comLinkDoExtrato={false} />
+      <CaixaDoBanco saldo={saldo} />
 
       <section aria-labelledby="titulo-extrato" className="flex flex-col gap-3">
         <h2 id="titulo-extrato" className="border-b-2 border-tinta pb-1 font-titulo text-lg font-bold uppercase">

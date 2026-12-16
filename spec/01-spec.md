@@ -73,7 +73,7 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | ID | Requisito |
 |---|---|
 | RF-130 | A página do anúncio avisa a visita pelo navegador, depois de aberta. Contam visitas (aberturas da página) e pessoas (a mesma conexão com o mesmo aparelho é uma pessoa). |
-| RF-131 | Na lista de Minha conta, cada anúncio mostra o total de visitas, de pessoas, as visitas de hoje e o gráfico dos últimos 7 dias. |
+| RF-131 | Na lista de Minha conta, cada anúncio mostra o total de visitas e as de hoje; as pessoas e o gráfico ficam na tela do anúncio (mudou na feature 036). |
 | RF-132 | Na tela do anúncio em Minha conta: visitas, pessoas, hoje, últimos 7 dias, o gráfico de 30 dias com a tabela por dia e as cidades de onde vêm as pessoas (até 10, e "outras cidades"). |
 | RF-133 | O Painel mostra a mesma seção na tela do anúncio. |
 
@@ -81,7 +81,7 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 
 | ID | Requisito |
 |---|---|
-| RF-140 | Na tela do anúncio e na lista de Minha conta, o anúncio no ar tem o botão Desativar anúncio, e o desativado tem o botão Ativar anúncio, que o põe de volta no caderno. |
+| RF-140 | Na tela do anúncio, o anúncio no ar tem o botão Desativar anúncio, e o desativado tem o botão Ativar anúncio, que o põe de volta no caderno. Na lista de Minha conta, só o de ativar (mudou na feature 036). |
 | RF-141 | A situação Desativado aparece no selo, em Minha conta e no Painel; o Painel filtra por ela e tem os mesmos botões na tela do anúncio. |
 
 ### Código por e-mail (feature 016)
@@ -243,6 +243,16 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RF-314 | Capas dos cinco vídeos dos roteiros: em pé (1080 × 1920) e deitadas (1280 × 720). |
 | RF-315 | Textos prontos para copiar: bio do Instagram, link da bio, legenda da primeira postagem, descrição do canal do YouTube e apresentação no LinkedIn e no Facebook. |
 | RF-316 | Cada peça da marca também sai em SVG, vetorizada (botão "Vetor"). |
+
+### Meus anúncios em lista (feature 036)
+
+| ID | Requisito |
+|---|---|
+| RF-370 | Os anúncios aparecem em lista, um por linha: foto, situação e prazo, título, preço, seção e cidade, visitas e mensagens. Tocar na linha abre o anúncio. |
+| RF-371 | Cada anúncio tem um botão só, o do próximo passo: pagar o Pix, pôr no caderno, renovar, divulgar ou ativar. Desativar e remover ficam na tela do anúncio. |
+| RF-372 | O banco de dias e os convites viram uma linha no alto, com o saldo e quantos convites restam, que leva às páginas deles. As explicações ficam nessas páginas. |
+| RF-373 | Os vencidos ficam em *Expirados*, no fim, numa parte que abre e fecha, com a quantidade à vista. |
+| RF-374 | Quem ainda não tem anúncio vê só o convite a criar o primeiro, com os dias do banco, quando dão para publicar. |
 
 ### Anúncio em passos e telas limpas (feature 035)
 
@@ -455,6 +465,11 @@ Classificados por cidade no formato do caderno de jornal. O anunciante paga R$ 1
 | RN-314 | As imagens da marca ficam em `/marca/<arquivo>.png`, públicas, em cache por 1 hora; arquivo fora do catálogo dá "não encontrado". |
 | RN-315 | A bio do Instagram tem no máximo 150 caracteres. |
 | RN-316 | No SVG da marca, as letras e o QR Code são vetor; o SVG fica em `/marca/<arquivo>.svg`. |
+| RN-370 | Ordem da lista: primeiro o que espera pagamento, depois os que estão no ar, depois os desativados; em cada grupo, do mais novo para o mais antigo. Os expirados, do que venceu por último para o mais antigo. |
+| RN-371 | O botão segue a situação. Pix em aberto: pagar. Aguardando sem Pix em aberto: pôr no caderno. No ar: divulgar; nos últimos 3 dias do prazo, renovar. Desativado: ativar. Expirado: renovar. |
+| RN-372 | A mensagem nova aparece com destaque na linha e leva direto às mensagens. |
+| RN-373 | *Expirados* começa fechado quando há outro anúncio na lista, e aberto quando só há vencidos. |
+| RN-374 | O vencido mostra o dia em que venceu e até quando fica guardado; o prazo das mensagens só aparece quando há mensagem para ler (RN-182, RN-183). |
 | RN-360 | Cada passo confere só o que é dele, com as mesmas regras do anúncio (RN-10): com erro, a pessoa não avança. A conferência que vale continua no servidor, ao publicar; se ele recusar um campo, a tela volta ao passo do campo. |
 | RN-361 | A criação começa no primeiro passo que falta preencher. Quem vem de "Anunciar aqui", com seção e cidade, começa no título; quem volta com o anúncio guardado (feature 032) começa em "publicar". |
 | RN-362 | Preço, formatação e fotos são opcionais. |

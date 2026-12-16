@@ -1,6 +1,6 @@
 # 032 · Anúncio antes da conta
 
-*Pedido do Álvaro em 2026-12-09. Fase 1 do plano de conversão: a 034 traz os avisos que vendem, a 036 o "destacar agora" e a 037 o score e a ordem por giro (a 033 virou as visitas do site no Painel, e a 035, o anúncio em passos, pedidos no meio do caminho).*
+*Pedido do Álvaro em 2026-12-09. Fase 1 do plano de conversão: a 034 traz os avisos que vendem, a 037 o "destacar agora" e a 038 o score e a ordem por giro (a 033 virou as visitas do site no Painel, a 035, o anúncio em passos, e a 036, Meus anúncios em lista, pedidos no meio do caminho).*
 
 ## Spec
 
