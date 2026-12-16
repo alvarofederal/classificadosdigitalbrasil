@@ -46,4 +46,5 @@
 - [x] T-411 Ordem e próximo passo no domínio, com testes (RN-370, RN-371)
 - [x] T-412 Lista, linha do alto, Expirados e tela vazia (RF-370 a RF-374, RN-372 a RN-374)
 - [x] T-413 Testes, typecheck, build e conferência no navegador, computador e celular
-- [ ] T-414 Publicar com o OK do Álvaro
+- [x] T-414 Publicar com o OK do Álvaro (2026-12-16, 16h23; commit `762d19a`, sem migration; páginas públicas e a barreira do login conferidas no ar)
+- [ ] T-415 Conferir a tela no ar, com a conta do Álvaro
